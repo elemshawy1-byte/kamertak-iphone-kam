@@ -1,84 +1,260 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0064e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230064e6'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="description" content="اعرف كاميرا موبايلك تعادل تقريبًا أي آيفون بشكل مبسّط.">
 <title>كاميرتك آيفون كام؟</title>
-<meta name="description" content="اعرف كاميرا موبايلك تعادل آيفون كام">
 <style>
-body{font-family:Arial,sans-serif;background:#111;color:#fff;text-align:center;padding:30px 15px}
-h1{font-size:32px}
-.box{position:relative;width:90%;max-width:400px;margin:auto}
-input{width:100%;box-sizing:border-box;padding:15px 45px 15px 15px;font-size:18px;border-radius:12px;border:none;text-align:center}
-#arrow{position:absolute;left:5px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;color:#111;margin:0;padding:8px}
-#list{display:none;background:#fff;color:#111;border-radius:12px;margin-top:8px;max-height:300px;overflow-y:auto;text-align:right}
-#list div{padding:13px 15px;border-bottom:1px solid #eee;cursor:pointer;font-size:17px}
-#list div:active{background:#e8f0ff}
-button.main{margin-top:15px;padding:14px 35px;font-size:18px;border:none;border-radius:12px;background:#007aff;color:#fff;cursor:pointer}
-#result{margin-top:25px;font-size:22px;line-height:1.8}
-.small{color:#aaa;font-size:14px}
+:root{--blue:#0064e6;--blue-dark:#0052c2;--blue-soft:#eaf2ff;--page:#f3f3f4;--surface:#ffffff;--text:#0d0c22;--muted:#5e5d70;--line:#e3e3ea;--success:#137a45;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--page);color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{width:100%;max-width:680px;margin:0 auto;padding:28px 16px 48px}
+.top{text-align:center;margin-bottom:24px}
+.mark{width:56px;height:56px;border-radius:16px;background:var(--blue);color:#fff;display:inline-grid;place-items:center;margin-bottom:14px;box-shadow:0 10px 26px rgba(0,100,230,.2)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.3;margin:0 0 8px;letter-spacing:-.5px}
+.lead{margin:0 auto;max-width:34ch;color:var(--muted);font-size:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 14px 40px rgba(13,12,34,.06)}
+.label{display:block;font-weight:700;margin-bottom:8px}
+.search-box{position:relative}
+.input-wrap{position:relative}
+input{width:100%;min-height:56px;border:1.5px solid #cfcfd8;border-radius:14px;padding:12px 46px 12px 46px;color:var(--text);background:#fff;direction:ltr;text-align:left;font-size:16px}
+input::placeholder{color:#777687}
+input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px rgba(0,100,230,.12)}
+.field-icon{position:absolute;right:15px;top:17px;width:22px;height:22px;color:var(--muted);pointer-events:none}
+.arrow-btn{position:absolute;left:5px;top:5px;width:46px;height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center}
+.arrow-btn:hover{background:var(--page)}
+.arrow-btn svg{width:20px;height:20px;transition:transform .2s ease}
+.arrow-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.suggestions{display:none;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:14px;max-height:290px;overflow-y:auto;padding:6px}
+.suggestions.open{display:block}
+.suggestion{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;border:0;background:transparent;border-radius:9px;padding:9px 12px;text-align:left;direction:ltr;color:var(--text)}
+.suggestion:hover,.suggestion:focus-visible{background:var(--blue-soft)}
+.suggestion small{color:var(--muted);direction:rtl}
+.empty-list{padding:14px;text-align:center;color:var(--muted)}
+.chips-label{margin:18px 0 9px;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:7px 13px;color:var(--text);font-size:14px;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{border-color:var(--blue)}
+.chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.main-btn{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:18px;padding:12px 20px;transition:background .2s,transform .2s}
+.main-btn:hover{background:var(--blue-dark)}
+.main-btn:active{transform:scale(.99)}
+#result{display:none;margin-top:20px;border-top:1px solid var(--line);padding-top:20px}
+#result.visible{display:block}
+.result-card{background:var(--blue-soft);border-radius:18px;padding:22px 16px;text-align:center}
+.result-kicker{font-size:14px;color:var(--muted);margin:0}
+.phone-name{font-weight:700;font-size:19px;margin:6px 0 14px;direction:ltr}
+.iphone-result{margin:0;color:var(--text);font-size:clamp(27px,8vw,36px);font-weight:800;line-height:1.35;direction:ltr}
+.iphone-result span{color:var(--blue)}
+.note{color:var(--muted);font-size:13px;margin:12px auto 0;max-width:42ch}
+.share-title{text-align:center;font-weight:700;margin:18px 0 10px}
+.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.share-btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);font-weight:700;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.share-btn:hover{border-color:var(--blue);color:var(--blue)}
+.share-btn svg{width:19px;height:19px;flex:none}
+.share-btn.whatsapp{grid-column:1/-1;background:#1877f2;border-color:#1877f2;color:#fff}
+.share-btn.whatsapp:hover{background:#1263c4;color:#fff}
+.feedback{min-height:24px;text-align:center;color:var(--success);font-size:14px;margin:8px 0 0}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+@media (max-width:380px){.wrap{padding-inline:12px}.panel{padding:16px}.share-actions{grid-template-columns:1fr}.share-btn.whatsapp{grid-column:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<h1>📸 كاميرتك آيفون كام؟</h1>
-<p>اكتب اسم موبايلك أو دوس السهم واختار</p>
+<main class="wrap">
+  <header class="top">
+    <div class="mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></div>
+    <h1>كاميرتك آيفون كام؟</h1>
+    <p class="lead">اكتب اسم موبايلك واعرف أقرب آيفون من حيث الكاميرا بشكل بسيط.</p>
+  </header>
 
-<div class="box">
-  <input id="phone" placeholder="مثال: Redmi Note 13" autocomplete="off">
-  <button id="arrow" onclick="toggleList()">▼</button>
-  <div id="list"></div>
-</div>
+  <section class="panel" aria-label="مقارنة الكاميرات">
+    <form id="phone-form" novalidate>
+      <label class="label" for="phone">اسم الموبايل</label>
+      <div class="search-box">
+        <div class="input-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="phone" type="text" placeholder="مثال: Redmi Note 13" autocomplete="off" spellcheck="false" aria-controls="list" aria-expanded="false">
+          <button id="arrow" class="arrow-btn" type="button" aria-label="عرض قائمة الموبايلات" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
+        <div id="list" class="suggestions" role="listbox" aria-label="اقتراحات الموبايلات"></div>
+      </div>
 
-<button class="main" onclick="check()">اعرف</button>
-<div id="result"></div>
+      <div class="chips-label">أو اختر من العلامات الأكثر انتشارًا في مصر:</div>
+      <div class="chips" id="brand-chips" aria-label="فلترة حسب العلامة التجارية"></div>
+      <button class="main-btn" type="submit">اعرف الآن</button>
+    </form>
+
+    <section id="result" aria-live="polite"></section>
+  </section>
+  <footer>المقارنة تقريبية لتبسيط الفهم، وليست اختبارًا علميًا لجودة التصوير.</footer>
+</main>
 
 <script>
 const data = {
-"Samsung Galaxy A05s":11,"Samsung Galaxy A15":11,"Samsung Galaxy A25":12,"Samsung Galaxy A35":13,"Samsung Galaxy A55":14,
-"Samsung Galaxy A54":13,"Samsung Galaxy A34":12,"Samsung Galaxy A24":11,"Samsung Galaxy A14":10,
-"Samsung Galaxy S23":15,"Samsung Galaxy S23 Ultra":15,"Samsung Galaxy S24":15,"Samsung Galaxy S24 Ultra":16,
-"Redmi 12":10,"Redmi 13C":10,"Redmi 14C":11,"Redmi Note 12":11,"Redmi Note 12 Pro":12,
-"Redmi Note 13":12,"Redmi Note 13 Pro":13,"Redmi Note 13 Pro Plus":14,"Redmi Note 14":12,"Redmi Note 14 Pro":13,
-"Xiaomi 13T":14,"Xiaomi 14T":15,"Poco X6 Pro":13,"Poco F6":13,
-"Realme C53":10,"Realme C55":11,"Realme C67":11,"Realme C65":11,"Realme 11":12,"Realme 12":12,"Realme 12 Pro Plus":13,"Realme 13 Pro Plus":14,
-"Oppo A38":10,"Oppo A58":11,"Oppo A78":11,"Oppo A98":12,"Oppo Reno 11":13,"Oppo Reno 12":13,"Oppo Reno 12 Pro":14,
-"Infinix Hot 40i":10,"Infinix Hot 40":11,"Infinix Note 40":12,"Infinix Note 40 Pro":13,"Infinix Zero 30":12,
-"Tecno Spark 20":10,"Tecno Spark 20 Pro":11,"Tecno Camon 30":12,"Tecno Camon 30 Pro":13,
-"Vivo Y27":10,"Vivo Y36":11,"Vivo Y100":11,"Vivo V30":13,"Vivo V30 Pro":14,"Vivo V40":14,
-"Honor X8b":11,"Honor X9b":12,"Honor 200":14,"Honor Magic 6 Pro"
+  "Samsung Galaxy A05":10,"Samsung Galaxy A05s":11,"Samsung Galaxy A06":10,"Samsung Galaxy A06 5G":11,
+  "Samsung Galaxy A15":11,"Samsung Galaxy A15 5G":11,"Samsung Galaxy A16":11,"Samsung Galaxy A16 5G":12,
+  "Samsung Galaxy A24":11,"Samsung Galaxy A25":12,"Samsung Galaxy A25 5G":12,"Samsung Galaxy A26":12,
+  "Samsung Galaxy A34":12,"Samsung Galaxy A35":13,"Samsung Galaxy A36":13,
+  "Samsung Galaxy A54":13,"Samsung Galaxy A55":14,"Samsung Galaxy A56":14,
+  "Samsung Galaxy S21":14,"Samsung Galaxy S21 FE":14,"Samsung Galaxy S22":15,"Samsung Galaxy S22 Plus":15,
+  "Samsung Galaxy S23":15,"Samsung Galaxy S23 FE":15,"Samsung Galaxy S23 Plus":15,"Samsung Galaxy S23 Ultra":15,
+  "Samsung Galaxy S24":15,"Samsung Galaxy S24 FE":15,"Samsung Galaxy S24 Plus":16,"Samsung Galaxy S24 Ultra":16,
+  "Samsung Galaxy Z Flip 5":14,"Samsung Galaxy Z Flip 6":14,"Samsung Galaxy Z Fold 5":15,"Samsung Galaxy Z Fold 6":15,
+  "Redmi 9":9,"Redmi 10":10,"Redmi 12":10,"Redmi 12 5G":10,"Redmi 13":10,"Redmi 13C":10,"Redmi 14C":11,
+  "Redmi Note 10":10,"Redmi Note 10 Pro":11,"Redmi Note 11":11,"Redmi Note 11 Pro":12,
+  "Redmi Note 12":11,"Redmi Note 12 5G":11,"Redmi Note 12 Pro":12,"Redmi Note 12 Pro 4G":12,"Redmi Note 12 Pro+":13,
+  "Redmi Note 13":12,"Redmi Note 13 4G":12,"Redmi Note 13 5G":12,"Redmi Note 13 Pro":13,"Redmi Note 13 Pro+":14,"Redmi Note 13 Pro Plus":14,
+  "Redmi Note 14":12,"Redmi Note 14 5G":12,"Redmi Note 14 Pro":13,"Redmi Note 14 Pro+":14,
+  "Xiaomi 13T":14,"Xiaomi 13T Pro":14,"Xiaomi 14T":15,"Xiaomi 14T Pro":15,"Xiaomi 14":16,"Xiaomi 14 Ultra":17,
+  "Poco M5":10,"Poco M6":10,"Poco M6 Pro":11,"Poco X5":11,"Poco X5 Pro":12,"Poco X6":12,"Poco X6 Pro":13,"Poco X7 Pro":13,
+  "Poco F5":13,"Poco F6":13,"Poco F6 Pro":14,
+  "Realme C53":10,"Realme C55":11,"Realme C61":10,"Realme C63":10,"Realme C65":11,"Realme C67":11,"Realme C67 5G":11,
+  "Realme 10":11,"Realme 11":12,"Realme 11 Pro":12,"Realme 11 Pro+":13,"Realme 12":12,"Realme 12 Pro":12,"Realme 12 Pro+":13,"Realme 12 Pro Plus":13,
+  "Realme 13":12,"Realme 13 Pro":13,"Realme 13 Pro+":14,"Realme 13 Pro Plus":14,
+  "Oppo A18":9,"Oppo A38":10,"Oppo A58":11,"Oppo A60":11,"Oppo A78":11,"Oppo A79":11,"Oppo A98":12,
+  "Oppo Reno 10":13,"Oppo Reno 10 Pro":13,"Oppo Reno 11":13,"Oppo Reno 11F":12,"Oppo Reno 12":13,"Oppo Reno 12F":12,"Oppo Reno 12 Pro":14,
+  "Infinix Smart 8":9,"Infinix Smart 9":9,"Infinix Hot 30":10,"Infinix Hot 30i":9,"Infinix Hot 40i":10,"Infinix Hot 40":11,"Infinix Hot 40 Pro":11,
+  "Infinix Hot 50":10,"Infinix Hot 50i":10,"Infinix Note 30":11,"Infinix Note 30 Pro":12,"Infinix Note 40":12,"Infinix Note 40 Pro":13,
+  "Infinix Zero 30":12,"Infinix Zero 40":13,
+  "Tecno Spark Go 2024":9,"Tecno Spark 20":10,"Tecno Spark 20C":10,"Tecno Spark 20 Pro":11,"Tecno Spark 30":10,"Tecno Spark 30 Pro":11,
+  "Tecno Camon 20":11,"Tecno Camon 20 Pro":12,"Tecno Camon 30":12,"Tecno Camon 30 Pro":13,"Tecno Camon 30 Premier":14,
+  "Vivo Y03":9,"Vivo Y18":10,"Vivo Y19s":10,"Vivo Y27":10,"Vivo Y28":11,"Vivo Y36":11,"Vivo Y100":11,"Vivo Y28 5G":11,
+  "Vivo V29":13,"Vivo V29e":12,"Vivo V30":13,"Vivo V30 Lite":12,"Vivo V30 Pro":14,"Vivo V40":14,"Vivo V40 Lite":12,
+  "Honor X6b":10,"Honor X7b":11,"Honor X8b":11,"Honor X9b":12,"Honor 90":13,"Honor 90 Lite":11,"Honor 200":14,"Honor 200 Lite":12,"Honor Magic 6 Pro":16,
+  "Huawei Y7a":10,"Huawei Y9a":10,"Huawei Nova Y70":10,"Huawei Nova Y72":10,"Huawei Nova Y91":11,"Huawei Nova 12i":12,"Huawei Nova 12 SE":12,
+  "itel A50":8,"itel A70":9,"itel S24":10,"itel P55":10
+};
 
+const input = document.getElementById('phone');
+const list = document.getElementById('list');
+const arrow = document.getElementById('arrow');
+const result = document.getElementById('result');
+const chips = document.getElementById('brand-chips');
+let activeBrand = '';
+let lastResult = null;
 
-const input=document.getElementById('phone');
-const list=document.getElementById('list');
+const brands = ['الكل','Samsung','Redmi','Xiaomi','Poco','Realme','Oppo','Infinix','Tecno','Vivo','Honor','Huawei','itel'];
+const aliases = {'سامسونج':'Samsung','شاومي':'Xiaomi','ريدمي':'Redmi','بوكو':'Poco','ريلمي':'Realme','اوبو':'Oppo','أوبو':'Oppo','انفينكس':'Infinix','إنفينكس':'Infinix','تكنو':'Tecno','فيفو':'Vivo','هونر':'Honor','هواوي':'Huawei'};
+
+function searchableText(text){
+  let value = text.trim().toLowerCase();
+  Object.entries(aliases).forEach(([ar,en])=>{ if(value.startsWith(ar)) value = en + value.slice(ar.length); });
+  return value;
+}
+function matches(name,filter){
+  const terms=searchableText(filter).toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.every(term=>name.toLowerCase().includes(term));
+}
+function openList(){ list.classList.add('open'); input.setAttribute('aria-expanded','true'); arrow.setAttribute('aria-expanded','true'); }
+function closeList(){ list.classList.remove('open'); input.setAttribute('aria-expanded','false'); arrow.setAttribute('aria-expanded','false'); }
+function choose(name){ input.value=name; closeList(); check(); }
 
 function showList(filter=''){
   list.innerHTML='';
-  Object.keys(data)
-    .filter(n=>n.toLowerCase().includes(filter.toLowerCase()))
-    .forEach(name=>{
-      const d=document.createElement('div');
-      d.textContent=name;
-      d.onclick=()=>{ input.value=name; list.style.display='none'; check(); };
-      list.appendChild(d);
-    });
-  list.style.display = list.children.length ? 'block' : 'none';
+  const names = Object.keys(data).filter(n => (!activeBrand || n.startsWith(activeBrand)) && matches(n,filter));
+  names.slice(0,80).forEach(name=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='suggestion'; button.setAttribute('role','option');
+    button.textContent=name;
+    button.addEventListener('click',()=>choose(name));
+    list.appendChild(button);
+  });
+  if(!names.length){
+    const empty=document.createElement('div'); empty.className='empty-list'; empty.textContent='لا توجد نتائج مطابقة — جرّب اسمًا آخر';
+    list.appendChild(empty);
+  }
+  openList();
 }
-function toggleList(){
-  if(list.style.display==='block'){ list.style.display='none'; }
-  else{ showList(''); }
-}
+
+brands.forEach((brand,index)=>{
+  const b=document.createElement('button'); b.type='button'; b.className='chip'+(index===0?' active':''); b.textContent=brand==='الكل'?'الكل':brand;
+  b.addEventListener('click',()=>{
+    activeBrand = brand==='الكل'?'':brand;
+    chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b));
+    input.value=''; closeList(); input.focus(); input.placeholder = activeBrand ? `مثال: ${activeBrand} ...` : 'مثال: Redmi Note 13';
+    showList('');
+  });
+  chips.appendChild(b);
+});
+
 input.addEventListener('input',()=>showList(input.value));
 input.addEventListener('focus',()=>{ if(input.value) showList(input.value); });
+input.addEventListener('keydown',e=>{ if(e.key==='Escape') closeList(); });
+arrow.addEventListener('click',()=>{ if(list.classList.contains('open')) closeList(); else showList(input.value); });
+document.addEventListener('click',e=>{ if(!e.target.closest('.search-box')) closeList(); });
+document.getElementById('phone-form').addEventListener('submit',e=>{ e.preventDefault(); check(); });
+
+function escapeHtml(value){ return value.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+function resultMarkup(val){
+  const safe=escapeHtml(val);
+  return `<div class="result-card">
+    <p class="result-kicker">كاميرا موبايلك تعادل تقريبًا</p>
+    <div class="phone-name">${safe}</div>
+    <p class="iphone-result">iPhone <span>${data[val]}</span></p>
+    <p class="note">المقارنة تقريبية على جودة الصور والمعالجة، وليست اعتمادًا على الميجابكسل فقط.</p>
+  </div>
+  <p class="share-title">شارك النتيجة مع أصدقائك</p>
+  <div class="share-actions">
+    <button class="share-btn whatsapp" id="whatsapp-share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.45L3 20l1.1-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>مشاركة عبر واتساب</button>
+    <button class="share-btn" id="native-share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>مشاركة</button>
+    <button class="share-btn" id="copy-result" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>نسخ النتيجة</button>
+  </div>
+  <p class="feedback" id="feedback"></p>`;
+}
 
 function check(){
-  const val=input.value.trim();
-  const r=document.getElementById('result');
+  const val=input.value.trim(); closeList();
+  result.classList.add('visible');
   if(data[val]){
-    r.innerHTML=`كاميرا <b>${val}</b><br>تعادل تقريباً 📱 <b>iPhone ${data[val]}</b><br><span class="small">المقارنة تقريبية على جودة الصور والمعالجة، مش الميجا بكسل بس</span>`;
+    lastResult={phone:val,iphone:data[val]};
+    result.innerHTML=resultMarkup(val);
+    bindShare();
+    if(location.protocol.startsWith('http')){
+      const url=new URL(location.href); url.searchParams.set('phone',val); history.replaceState({},'',url);
+    }
   }else{
-    r.innerHTML=`اختار موبايلك من القايمة الأول 😅`;
+    lastResult=null;
+    result.innerHTML='<div class="result-card"><p class="result-kicker">لم نتعرف على هذا الاسم</p><div class="phone-name">اختر موبايلك من القائمة أو اكتب اسمه مثل القائمة بالإنجليزية</div></div>';
   }
+  result.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+
+function shareText(){
+  if(!lastResult) return '';
+  const url=location.protocol.startsWith('http') ? `\nجرّب هنا: ${location.origin}${location.pathname}?phone=${encodeURIComponent(lastResult.phone)}` : '';
+  return `كاميرا ${lastResult.phone} تعادل تقريبًا iPhone ${lastResult.iphone} حسب المقارنة التقريبية لجودة الكاميرا.${url}`;
+}
+function feedback(message){ const el=document.getElementById('feedback'); if(el){ el.textContent=message; setTimeout(()=>{if(el.isConnected)el.textContent='';},3000); } }
+
+function bindShare(){
+  document.getElementById('whatsapp-share').addEventListener('click',()=>{
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText())}`,'_blank','noopener');
+  });
+  document.getElementById('native-share').addEventListener('click',async()=>{
+    if(navigator.share){
+      try{ await navigator.share({title:'كاميرتك آيفون كام؟',text:shareText()}); }catch(err){ if(err.name!=='AbortError') feedback('تعذّرت المشاركة، جرّب النسخ أو واتساب.'); }
+    }else{
+      try{ await navigator.clipboard.writeText(shareText()); feedback('تم نسخ النتيجة — أرسلها لأصدقائك.'); }
+      catch{ feedback('النسخ غير متاح هنا — استخدم زر واتساب.'); }
+    }
+  });
+  document.getElementById('copy-result').addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText(shareText()); feedback('تم نسخ النتيجة بنجاح.'); }
+    catch{ feedback('اضغط مطولًا على النتيجة وانسخها يدويًا.'); }
+  });
+}
+
+const initialPhone=new URLSearchParams(location.search).get('phone');
+if(initialPhone){ input.value=initialPhone; check(); }
 </script>
 </body>
 </html>
+
