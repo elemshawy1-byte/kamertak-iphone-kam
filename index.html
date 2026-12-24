@@ -8,19 +8,28 @@
 <style>
 body{font-family:Arial,sans-serif;background:#111;color:#fff;text-align:center;padding:30px 15px}
 h1{font-size:32px}
-input{width:90%;max-width:400px;padding:15px;font-size:18px;border-radius:12px;border:none;text-align:center}
-button{margin-top:15px;padding:14px 35px;font-size:18px;border:none;border-radius:12px;background:#007aff;color:#fff;cursor:pointer}
+.box{position:relative;width:90%;max-width:400px;margin:auto}
+input{width:100%;box-sizing:border-box;padding:15px 45px 15px 15px;font-size:18px;border-radius:12px;border:none;text-align:center}
+#arrow{position:absolute;left:5px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;cursor:pointer;color:#111;margin:0;padding:8px}
+#list{display:none;background:#fff;color:#111;border-radius:12px;margin-top:8px;max-height:300px;overflow-y:auto;text-align:right}
+#list div{padding:13px 15px;border-bottom:1px solid #eee;cursor:pointer;font-size:17px}
+#list div:active{background:#e8f0ff}
+button.main{margin-top:15px;padding:14px 35px;font-size:18px;border:none;border-radius:12px;background:#007aff;color:#fff;cursor:pointer}
 #result{margin-top:25px;font-size:22px;line-height:1.8}
 .small{color:#aaa;font-size:14px}
 </style>
 </head>
 <body>
 <h1>📸 كاميرتك آيفون كام؟</h1>
-<p>اكتب اسم موبايلك واختاره من الاقتراحات</p>
-<input id="phone" list="phones" placeholder="مثال: Redmi Note 13">
-<datalist id="phones"></datalist>
-<br>
-<button onclick="check()">اعرف</button>
+<p>اكتب اسم موبايلك أو دوس السهم واختار</p>
+
+<div class="box">
+  <input id="phone" placeholder="مثال: Redmi Note 13" autocomplete="off">
+  <button id="arrow" onclick="toggleList()">▼</button>
+  <div id="list"></div>
+</div>
+
+<button class="main" onclick="check()">اعرف</button>
 <div id="result"></div>
 
 <script>
@@ -40,18 +49,35 @@ const data = {
 "iPhone 11":11,"iPhone 12":12,"iPhone 13":13,"iPhone 14":14,"iPhone 15":15,"iPhone 15 Pro Max":15,"iPhone 16":16,"iPhone 16 Pro Max":16
 };
 
-const list = document.getElementById('phones');
-Object.keys(data).forEach(name=>{
-  let o=document.createElement('option'); o.value=name; list.appendChild(o);
-});
+const input=document.getElementById('phone');
+const list=document.getElementById('list');
+
+function showList(filter=''){
+  list.innerHTML='';
+  Object.keys(data)
+    .filter(n=>n.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(name=>{
+      const d=document.createElement('div');
+      d.textContent=name;
+      d.onclick=()=>{ input.value=name; list.style.display='none'; check(); };
+      list.appendChild(d);
+    });
+  list.style.display = list.children.length ? 'block' : 'none';
+}
+function toggleList(){
+  if(list.style.display==='block'){ list.style.display='none'; }
+  else{ showList(''); }
+}
+input.addEventListener('input',()=>showList(input.value));
+input.addEventListener('focus',()=>{ if(input.value) showList(input.value); });
 
 function check(){
-  const val=document.getElementById('phone').value.trim();
+  const val=input.value.trim();
   const r=document.getElementById('result');
   if(data[val]){
-    r.innerHTML = `كاميرا <b>${val}</b><br>تعادل تقريباً 📱 <b>iPhone ${data[val]}</b><br><span class="small">المقارنة تقريبية على جودة الصور والمعالجة، مش الميجا بكسل بس</span>`;
-  } else {
-    r.innerHTML = `الموبايل ده مش في القايمة لسه 😅<br><span class="small">اكتب أول كلمة بس واختار من الاقتراحات اللي هتظهر</span>`;
+    r.innerHTML=`كاميرا <b>${val}</b><br>تعادل تقريباً 📱 <b>iPhone ${data[val]}</b><br><span class="small">المقارنة تقريبية على جودة الصور والمعالجة، مش الميجا بكسل بس</span>`;
+  }else{
+    r.innerHTML=`اختار موبايلك من القايمة الأول 😅`;
   }
 }
 </script>
