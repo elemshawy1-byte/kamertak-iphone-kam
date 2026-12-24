@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كاميرتك آيفون كام؟</title>
+<meta name="description" content="اكتب اسم موبايلك واعرف كاميرته أقرب لأنهي آيفون">
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:30px 15px}
+h1{font-size:34px}
+input{width:90%;max-width:400px;padding:15px;font-size:18px;border-radius:12px;border:0}
+button{padding:15px 30px;font-size:18px;border-radius:12px;border:0;background:#25d366;margin-top:15px}
+#result{margin-top:30px;font-size:22px;line-height:1.8}
+</style>
+</head>
+<body>
+<h1>كاميرتك آيفون كام؟ 📸</h1>
+<p>اكتب اسم موبايلك واعرف كاميرته أقرب لأنهي آيفون</p>
+<input id="phone" list="phones" placeholder="مثال: Redmi 9T">
+<datalist id="phones"></datalist>
+<br>
+<button onclick="check()">اعرف</button>
+<div id="result"></div>
+<script>
+const data={
+"redmi 9t":{name:"Redmi 9T",iphone:"iPhone 6s",note:"كويسة في النهار، ضعيفة بالليل والفيديو"},
+"oppo a53":{name:"Oppo A53",iphone:"iPhone 7",note:"أحسن شوية في الألوان، بس بالليل ضعيفة"},
+"infinix gt 20 pro":{name:"Infinix GT 20 Pro",iphone:"iPhone 13",note:"قوية في النهار والفيديو، الآيفون يكسب بالليل"},
+"redmi note 13":{name:"Redmi Note 13",iphone:"iPhone 11",note:"صور حلوة بالنهار، المعالجة أقل من الآيفون"},
+"samsung a55":{name:"Samsung A55",iphone:"iPhone 13",note:"قريبة جداً، الآيفون يكسب في الفيديو"}
+};
+const list=document.getElementById("phones");
+Object.values(data).forEach(p=>{let o=document.createElement("option");o.value=p.name;list.appendChild(o);});
+function check(){
+let v=document.getElementById("phone").value.trim().toLowerCase();
+let p=data[v];
+document.getElementById("result").innerHTML=p?
+"موبايلك: <b>"+p.name+"</b><br>كاميرتك أقرب لـ <b>"+p.iphone+"</b><br>"+p.note:
+"لسه مضفناش الموبايل ده، جرب واحد من اللي بيظهروا وانت بتكتب";
+}
+</script>
+</body>
+</html>
