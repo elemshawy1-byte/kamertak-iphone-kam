@@ -2,41 +2,57 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>كاميرتك آيفون كام؟</title>
-<meta name="description" content="اكتب اسم موبايلك واعرف كاميرته أقرب لأنهي آيفون">
+<meta name="description" content="اعرف كاميرا موبايلك تعادل آيفون كام">
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:30px 15px}
-h1{font-size:34px}
-input{width:90%;max-width:400px;padding:15px;font-size:18px;border-radius:12px;border:0}
-button{padding:15px 30px;font-size:18px;border-radius:12px;border:0;background:#25d366;margin-top:15px}
-#result{margin-top:30px;font-size:22px;line-height:1.8}
+body{font-family:Arial,sans-serif;background:#111;color:#fff;text-align:center;padding:30px 15px}
+h1{font-size:32px}
+input{width:90%;max-width:400px;padding:15px;font-size:18px;border-radius:12px;border:none;text-align:center}
+button{margin-top:15px;padding:14px 35px;font-size:18px;border:none;border-radius:12px;background:#007aff;color:#fff;cursor:pointer}
+#result{margin-top:25px;font-size:22px;line-height:1.8}
+.small{color:#aaa;font-size:14px}
 </style>
 </head>
 <body>
-<h1>كاميرتك آيفون كام؟ 📸</h1>
-<p>اكتب اسم موبايلك واعرف كاميرته أقرب لأنهي آيفون</p>
-<input id="phone" list="phones" placeholder="مثال: Redmi 9T">
+<h1>📸 كاميرتك آيفون كام؟</h1>
+<p>اكتب اسم موبايلك واختاره من الاقتراحات</p>
+<input id="phone" list="phones" placeholder="مثال: Redmi Note 13">
 <datalist id="phones"></datalist>
 <br>
 <button onclick="check()">اعرف</button>
 <div id="result"></div>
+
 <script>
-const data={
-"redmi 9t":{name:"Redmi 9T",iphone:"iPhone 6s",note:"كويسة في النهار، ضعيفة بالليل والفيديو"},
-"oppo a53":{name:"Oppo A53",iphone:"iPhone 7",note:"أحسن شوية في الألوان، بس بالليل ضعيفة"},
-"infinix gt 20 pro":{name:"Infinix GT 20 Pro",iphone:"iPhone 13",note:"قوية في النهار والفيديو، الآيفون يكسب بالليل"},
-"redmi note 13":{name:"Redmi Note 13",iphone:"iPhone 11",note:"صور حلوة بالنهار، المعالجة أقل من الآيفون"},
-"samsung a55":{name:"Samsung A55",iphone:"iPhone 13",note:"قريبة جداً، الآيفون يكسب في الفيديو"}
+const data = {
+"Samsung Galaxy A05s":11,"Samsung Galaxy A15":11,"Samsung Galaxy A25":12,"Samsung Galaxy A35":13,"Samsung Galaxy A55":14,
+"Samsung Galaxy A54":13,"Samsung Galaxy A34":12,"Samsung Galaxy A24":11,"Samsung Galaxy A14":10,
+"Samsung Galaxy S23":15,"Samsung Galaxy S23 Ultra":15,"Samsung Galaxy S24":15,"Samsung Galaxy S24 Ultra":16,
+"Redmi 12":10,"Redmi 13C":10,"Redmi 14C":11,"Redmi Note 12":11,"Redmi Note 12 Pro":12,
+"Redmi Note 13":12,"Redmi Note 13 Pro":13,"Redmi Note 13 Pro Plus":14,"Redmi Note 14":12,"Redmi Note 14 Pro":13,
+"Xiaomi 13T":14,"Xiaomi 14T":15,"Poco X6 Pro":13,"Poco F6":13,
+"Realme C53":10,"Realme C55":11,"Realme C67":11,"Realme C65":11,"Realme 11":12,"Realme 12":12,"Realme 12 Pro Plus":13,"Realme 13 Pro Plus":14,
+"Oppo A38":10,"Oppo A58":11,"Oppo A78":11,"Oppo A98":12,"Oppo Reno 11":13,"Oppo Reno 12":13,"Oppo Reno 12 Pro":14,
+"Infinix Hot 40i":10,"Infinix Hot 40":11,"Infinix Note 40":12,"Infinix Note 40 Pro":13,"Infinix Zero 30":12,
+"Tecno Spark 20":10,"Tecno Spark 20 Pro":11,"Tecno Camon 30":12,"Tecno Camon 30 Pro":13,
+"Vivo Y27":10,"Vivo Y36":11,"Vivo Y100":11,"Vivo V30":13,"Vivo V30 Pro":14,"Vivo V40":14,
+"Honor X8b":11,"Honor X9b":12,"Honor 200":14,"Honor Magic 6 Pro":15,
+"iPhone 11":11,"iPhone 12":12,"iPhone 13":13,"iPhone 14":14,"iPhone 15":15,"iPhone 15 Pro Max":15,"iPhone 16":16,"iPhone 16 Pro Max":16
 };
-const list=document.getElementById("phones");
-Object.values(data).forEach(p=>{let o=document.createElement("option");o.value=p.name;list.appendChild(o);});
+
+const list = document.getElementById('phones');
+Object.keys(data).forEach(name=>{
+  let o=document.createElement('option'); o.value=name; list.appendChild(o);
+});
+
 function check(){
-let v=document.getElementById("phone").value.trim().toLowerCase();
-let p=data[v];
-document.getElementById("result").innerHTML=p?
-"موبايلك: <b>"+p.name+"</b><br>كاميرتك أقرب لـ <b>"+p.iphone+"</b><br>"+p.note:
-"لسه مضفناش الموبايل ده، جرب واحد من اللي بيظهروا وانت بتكتب";
+  const val=document.getElementById('phone').value.trim();
+  const r=document.getElementById('result');
+  if(data[val]){
+    r.innerHTML = `كاميرا <b>${val}</b><br>تعادل تقريباً 📱 <b>iPhone ${data[val]}</b><br><span class="small">المقارنة تقريبية على جودة الصور والمعالجة، مش الميجا بكسل بس</span>`;
+  } else {
+    r.innerHTML = `الموبايل ده مش في القايمة لسه 😅<br><span class="small">اكتب أول كلمة بس واختار من الاقتراحات اللي هتظهر</span>`;
+  }
 }
 </script>
 </body>
