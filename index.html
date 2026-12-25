@@ -257,7 +257,6 @@
     .weight span { font-size: 10px; color: var(--muted); line-height: 1.4; display: block; }
     .weight.low { background: #fff4f4; }
     .weight.low b { color: #b14b4b; }
-
     #resultSection { display: none; margin-top: 22px; scroll-margin-top: 14px; }
     #resultSection.show { display: block; animation: appear .4s ease; }
     @keyframes appear {
@@ -267,7 +266,7 @@
     .result-main {
       background: var(--ink);
       color: #fff;
-      border-radius: 24px;
+      border-radius: 24px 24px 0 0;
       overflow: hidden;
       box-shadow: 0 16px 42px rgba(20, 35, 27, .15);
     }
@@ -391,6 +390,7 @@
       font-weight: bold;
       font-size: 13px;
       text-decoration: none;
+      border: 0;
     }
     .wa-btn { background: #25d366; color: #092f1a; }
     .wa-btn:hover { background: #20c45c; }
@@ -439,7 +439,6 @@
       .score-ring { width: 86px; height: 86px; }
       .score-inner { font-size: 20px; }
       .phone-pair strong { font-size: 13px; }
-      .badge-hide-mobile { display: none; }
     }
   </style>
 </head>
@@ -537,10 +536,8 @@
     البحث الحي يحتاج اتصالاً بالإنترنت، وعند ضعفه يعمل الموقع ببيانات الهواتف الشائعة المحفوظة داخله.
   </footer>
 </div>
-
 <script>
-/* ================= بيانات آيفون: من iPhone 6 إلى iPhone 17 ================= */
-/* الاسم بعد iPhone، الجيل، MP، الفتحة، مقام المستشعر، المعالج، OIS، الزووم */
+/* بيانات آيفون: من iPhone 6 إلى iPhone 17 */
 var IPHONE_DATA = [
   ["6",6,8,2.2,3.2,40,0,1],["6 Plus",6,8,2.2,3.2,40,1,1],
   ["6s",6,12,2.2,2.93,45,0,1],["6s Plus",6,12,2.2,2.93,45,1,1],
@@ -572,7 +569,7 @@ var IPHONES = IPHONE_DATA.map(function (a) {
   };
 });
 
-/* ================= بيانات احتياطية تُستخدم فقط عند غياب نتائج الإنترنت ================= */
+/* بيانات احتياطية تُستخدم فقط عند غياب نتائج الإنترنت */
 var FALLBACK = [
   {name:"Samsung Galaxy S24 Ultra",mp:200,f:1.7,denom:1.3,chip:94,ois:true,zoom:5,video8k:true,chipText:"Snapdragon 8 Gen 3"},
   {name:"Samsung Galaxy S23 Ultra",mp:200,f:1.7,denom:1.3,chip:89,ois:true,zoom:10,video8k:true,chipText:"Snapdragon 8 Gen 2"},
@@ -590,9 +587,8 @@ var FALLBACK = [
   {name:"OPPO Reno 11 Pro",mp:50,f:1.8,denom:1.56,chip:75,ois:true,zoom:2,video8k:false,chipText:"Dimensity 8200"},
   {name:"HONOR Magic6 Pro",mp:50,f:1.4,denom:1.3,chip:93,ois:true,zoom:2.5,video8k:false,chipText:"Snapdragon 8 Gen 3"},
   {name:"Nothing Phone (2)",mp:50,f:1.88,denom:1.56,chip:80,ois:true,zoom:2,video8k:false,chipText:"Snapdragon 8+ Gen 1"}
-].map(function (p) { p.chipText = p.chipText || "معالج ثماني النواة"; return p; });
+];
 
-/* ================= أدوات عامة ================= */
 var input = document.getElementById("phoneInput");
 var sugBox = document.getElementById("suggestions");
 var clearBtn = document.getElementById("clearBtn");
@@ -611,4 +607,615 @@ function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 function showError(msg) {
   errorBox.textContent = msg;
-  <errorBox
+  errorBox.classList.add("show");
+}
+
+function hideError() {
+  errorBox.textContent = "";
+  errorBox.classList.remove("show");
+}
+
+function setLoading(state) {
+  searchBtn.disabled = state;
+  document.getElementById("searchBtnText").textContent = state ? "جاري البحث عن المواصفات..." : "اعرف الآن";
+  searchBtn.classList.toggle("loading", state);
+}
+
+function closeSuggestions() {
+  sugBox.classList.remove("open");
+  input.setAttribute("aria-expanded", "false");
+}
+
+function renderSuggestions(items, offline) {
+  suggestions = items;
+  activeSuggestion = -1;
+  sugBox.innerHTML = "";
+  if (!items.length) { closeSuggestions(); return; }
+
+  var head = document.createElement("div");
+  head.className = "suggestion-head";
+  head.textContent = offline ? "اقتراحات محفوظة للعمل بدون اتصال" : "اقتراحات مباشرة من ويكيبيديا";
+  sugBox.appendChild(head);
+
+  items.forEach(function (name) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "suggestion";
+    var s1 = document.createElement("span");
+    s1.textContent = name;
+    var s2 = document.createElement("span");
+    s2.textContent = "↖";
+    btn.appendChild(s1);
+    btn.appendChild(s2);
+    btn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    btn.addEventListener("click", function () {
+      input.value = name;
+      closeSuggestions();
+      runSearch(name);
+    });
+    sugBox.appendChild(btn);
+  });
+
+  sugBox.classList.add("open");
+  input.setAttribute("aria-expanded", "true");
+}
+
+function wikiUrl(params) {
+  params.format = "json";
+  params.formatversion = "2";
+  params.origin = "*";
+  var query = Object.keys(params).map(function (k) {
+    return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+  }).join("&");
+  return "https://en.wikipedia.org/w/api.php?" + query;
+}
+
+function fetchJson(url, timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) controller.abort();
+      reject(new Error("timeout"));
+    }, timeoutMs || 10000);
+
+    var opts = controller ? { signal: controller.signal } : {};
+    fetch(url, opts).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("http");
+      return res.json();
+    }).then(resolve).catch(function (err) {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+function liveSuggestions(query) {
+  return fetchJson(wikiUrl({
+    action: "opensearch", search: query, limit: "7", namespace: "0"
+  }), 6500).then(function (data) {
+    return (data[1] || []).filter(function (t) {
+      return !/iphone|list of|comparison/i.test(t);
+    }).slice(0, 6);
+  });
+}
+
+function cleanWiki(text) {
+  if (!text) return "";
+  var out = text
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, "")
+    .replace(/\{\{\s*f\s*\/\s*\|([^}]+)\}\}/gi, "f/$1")
+    .replace(/\{\{\s*ubl\s*/gi, "\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/\n\s*\|/g, "\n");
+
+  for (var i = 0; i < 3; i++) out = out.replace(/\{\{[^{}]*\}\}/g, "");
+
+  return out
+    .replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, "$2")
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/'''/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\{\{|\}\}/g, "")
+    .trim();
+}
+
+function getField(raw, keys) {
+  for (var i = 0; i < keys.length; i++) {
+    var re = new RegExp("\\n\\|\\s*" + keys[i] + "\\s*=\\s*([\\s\\S]*?)(?=\\n\\|\\s*[a-zA-Z_0-9]+\\s*=|\\n\\}\\})", "i");
+    var match = raw.match(re);
+    if (match) return match[1];
+  }
+  return "";
+}
+
+function suffixesOf(query) {
+  var list = ["pro max", "ultra", "plus", "fe", "lite", "edge", "pro", "max", "note"];
+  return list.filter(function (s) {
+    return new RegExp("\\b" + s + "\\b", "i").test(query);
+  });
+}
+
+function extractVariantBlock(text, query) {
+  var suffixes = suffixesOf(query);
+  var blocks = [];
+  var re = /'''([^']+)'''\s*:([\s\S]*?)(?='''[^']+'''\s*:|$)/g;
+  var m;
+  while ((m = re.exec(text)) !== null) blocks.push({ label: m[1], body: m[2] });
+
+  if (blocks.length && suffixes.length) {
+    for (var i = 0; i < blocks.length; i++) {
+      var matched = suffixes.some(function (s) {
+        return new RegExp("\\b" + s + "\\b", "i").test(blocks[i].label);
+      });
+      if (matched) return cleanWiki(blocks[i].body);
+    }
+  }
+  if (blocks.length) return cleanWiki(blocks[0].body);
+  return cleanWiki(text);
+}
+
+function requestedSuffix(query) {
+  var pairs = [["pro max","Pro Max"],["ultra","Ultra"],["plus","Plus"],["edge","Edge"],["pro","Pro"],["fe","FE"]];
+  for (var i = 0; i < pairs.length; i++) {
+    if (new RegExp("\\b" + pairs[i][0] + "\\b", "i").test(query)) return pairs[i][1];
+  }
+  return "";
+}
+
+function chipPower(text) {
+  var t = (text || "").toLowerCase();
+  if (/snapdragon 8 elite|dimensity 9400|dimensity 9500/.test(t)) return 96;
+  if (/snapdragon 8 gen 3|dimensity 9300/.test(t)) return 92;
+  if (/snapdragon 8 gen 2|dimensity 9200/.test(t)) return 86;
+  if (/snapdragon 8s gen 3|dimensity 8300|tensor g4/.test(t)) return 80;
+  if (/snapdragon 8\+ gen 1|dimensity 9000|tensor g3/.test(t)) return 79;
+  if (/snapdragon 7\+ gen 2|snapdragon 7 gen 3|tensor g2/.test(t)) return 73;
+  if (/snapdragon 778|dimensity 8200|snapdragon 6 gen 1/.test(t)) return 65;
+  if (/snapdragon 695|dimensity 6100|helio g99/.test(t)) return 52;
+  return 70;
+}
+
+function parseWikiPhone(page, query) {
+  var raw = page.revisions && page.revisions[0] ? page.revisions[0].content : "";
+  if (!raw) return null;
+
+  var rearRaw = getField(raw, ["rear_camera", "camera"]);
+  if (!rearRaw) return null;
+
+  var osText = cleanWiki(getField(raw, ["os"]));
+  if (/ios/i.test(osText) || /^iPhone/i.test(page.title)) return null;
+
+  var camBlock = extractVariantBlock(rearRaw, query);
+  var lines = camBlock.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+  var mainLine = lines.find(function (l) {
+    return /\d+(?:\.\d+)?\s*MP/i.test(l) && !/ultrawide|ultra-wide|telephoto|periscope/i.test(l);
+  }) || lines.find(function (l) {
+    return /\d+(?:\.\d+)?\s*MP/i.test(l);
+  }) || camBlock;
+
+  var mpMatch = mainLine.match(/(\d+(?:\.\d+)?)\s*MP/i);
+  var fMatch = mainLine.match(/f\s*\/\s*(\d+(?:\.\d+)?)/i);
+  if (!mpMatch || !fMatch) return null;
+
+  var sMatch = mainLine.match(/1\s*\/\s*(\d+(?:\.\d+)?)\s*"/);
+  var zMatch = camBlock.match(/(\d+(?:\.\d+)?)\s*[×x]\s*optical/i);
+  var tele = /telephoto|periscope/i.test(camBlock);
+  var socRaw = getField(raw, ["soc", "cpu"]);
+  var socText = cleanWiki(extractVariantBlock(socRaw, query)) || "معالج ثماني النواة";
+
+  var title = page.title.replace(/\s*\(smartphone\)/i, "");
+  var suffix = requestedSuffix(query);
+  if (suffix && title.toLowerCase().indexOf(suffix.toLowerCase()) === -1) title += " " + suffix;
+
+  return {
+    name: title,
+    mp: parseFloat(mpMatch[1]),
+    f: parseFloat(fMatch[1]),
+    denom: sMatch ? parseFloat(sMatch[1]) : 2,
+    chip: chipPower(socText),
+    chipText: socText.split("\n")[0].slice(0, 70),
+    ois: /OIS|optical image stab/i.test(camBlock),
+    tele: tele,
+    zoom: zMatch ? parseFloat(zMatch[1]) : (tele ? 3 : 1),
+    video8k: /8K/i.test(rearRaw)
+  };
+}
+
+function searchWikipedia(query) {
+  var clean = query.replace(/أندرويد|اندرويد|android/gi, "").trim();
+  var lowerQuery = clean.toLowerCase();
+
+  return fetchJson(wikiUrl({
+    action: "query", list: "search",
+    srsearch: clean + " smartphone", srlimit: "8"
+  }), 9500).then(function (searchData) {
+    var found = searchData.query && searchData.query.search ? searchData.query.search : [];
+    var titles = [clean];
+    found.forEach(function (x) { if (titles.indexOf(x.title) === -1) titles.push(x.title); });
+    titles = titles.slice(0, 9);
+
+    return fetchJson(wikiUrl({
+      action: "query", titles: titles.join("|"),
+      prop: "revisions", rvprop: "content", redirects: "1"
+    }), 10000);
+  }).then(function (data) {
+    var pages = data.query && data.query.pages ? data.query.pages : [];
+    var nums = lowerQuery.match(/\d+/g) || [];
+    var tokens = lowerQuery.split(/\s+/).filter(function (w) {
+      return w.length > 1 && ["galaxy","phone","pro","ultra","max","the"].indexOf(w) === -1;
+    });
+
+    var scored = pages.filter(function (p) {
+      return p.title && !/iphone|list of|comparison|category:/i.test(p.title) && p.revisions && p.revisions[0];
+    }).map(function (p) {
+      var t = p.title.toLowerCase();
+      var digitOk = !nums.length || nums.some(function (n) { return t.indexOf(n) !== -1; });
+      var s = 0;
+      if (t === lowerQuery) s += 100;
+      if (t.indexOf(lowerQuery) === 0 || lowerQuery.indexOf(t) === 0) s += 42;
+      tokens.forEach(function (w) { s += t.indexOf(w) !== -1 ? 11 : -10; });
+      return { page: p, score: s, digitOk: digitOk };
+    }).filter(function (x) {
+      return x.digitOk && x.score >= 15;
+    }).sort(function (a, b) {
+      return b.score - a.score;
+    });
+
+    for (var i = 0; i < scored.length; i++) {
+      var parsed = parseWikiPhone(scored[i].page, clean);
+      if (parsed) return parsed;
+    }
+    return null;
+  });
+}
+
+function findFallback(query) {
+  var q = query.toLowerCase();
+  var nums = q.match(/\d+/g) || [];
+  var best = null;
+  var bestScore = -1;
+
+  FALLBACK.forEach(function (p) {
+    var n = p.name.toLowerCase();
+    var words = q.split(/\s+/).filter(function (w) { return w.length > 2; });
+    var s = 0;
+    words.forEach(function (w) { if (n.indexOf(w) !== -1) s += 4; });
+    if (nums.length) {
+      var matchNum = nums.some(function (num) { return n.indexOf(num) !== -1; });
+      if (!matchNum) return;
+    }
+    if (s > bestScore) { bestScore = s; best = p; }
+  });
+
+  if (bestScore < 8) {
+    return FALLBACK.filter(function (p) {
+      return p.name.toLowerCase().indexOf(q.trim().toLowerCase()) !== -1;
+    })[0] || null;
+  }
+  return best;
+}
+function makeComparison(android, ip) {
+  var apertureSim = clamp(100 - (Math.abs(android.f - ip.f) / 0.9) * 100, 0, 100);
+
+  var areaA = 1 / android.denom;
+  var areaB = 1 / ip.denom;
+  var sensorSim = clamp(100 - (Math.abs(areaA - areaB) / 0.25) * 100, 0, 100);
+  var chipSim = clamp(100 - Math.abs(android.chip - ip.chip) * 2.15, 0, 100);
+
+  var opticalScore = (android.tele === ip.tele ? 70 : 30) + clamp(100 - Math.abs(android.zoom - ip.zoom) * 20, 0, 100) * 0.3;
+  var oisScore = android.ois === ip.ois ? 100 : 30;
+  var videoScore = android.video8k === ip.video8k ? 100 : 70;
+  var mediaSim = clamp(opticalScore * 0.4 + oisScore * 0.3 + videoScore * 0.3, 0, 100);
+
+  var mpSim = clamp(100 - Math.abs(Math.log2(android.mp / ip.mp)) * 28, 0, 100);
+
+  var score = Math.round(
+    apertureSim * 0.24 +
+    sensorSim * 0.22 +
+    chipSim * 0.20 +
+    mediaSim * 0.30 +
+    mpSim * 0.04
+  );
+  score = clamp(score, 0, 100);
+
+  var metrics = [
+    { label: "فتحة العدسة", weight: "24%", score: Math.round(apertureSim), a: "f/" + android.f, b: "f/" + ip.f },
+    { label: "حجم المستشعر", weight: "22%", score: Math.round(sensorSim), a: "1/" + android.denom + " بوصة", b: "1/" + ip.denom + " بوصة" },
+    { label: "المعالج ومعالجة الصور", weight: "20%", score: Math.round(chipSim), a: android.chipText, b: "معالجة صور " + ip.name },
+    { label: "العدسات والتقريب والتثبيت والفيديو", weight: "30%", score: Math.round(mediaSim), a: (android.ois ? "OIS" : "بدون OIS") + " · زووم " + android.zoom + "x", b: (ip.ois ? "OIS" : "بدون OIS") + " · زووم " + ip.zoom + "x" },
+    { label: "الميجابكسل فقط", weight: "4%", score: Math.round(mpSim), a: android.mp + " MP", b: ip.mp + " MP" }
+  ];
+
+  var diffs = [];
+  var fDiff = android.f - ip.f;
+  if (Math.abs(fDiff) <= 0.1) {
+    diffs.push("فتحة العدسة متقاربة جداً، وبالتالي كمية الضوء الداخلة للمستشعر قريبة.");
+  } else if (fDiff > 0) {
+    diffs.push("فتحة " + ip.name + " أوسع قليلاً (f/" + ip.f + " مقابل f/" + android.f + ")، وهذا يساعده في الإضاءة المنخفضة.");
+  } else {
+    diffs.push("فتحة هاتف الأندرويد أوسع (f/" + android.f + ")، وهي نقطة قوة له في التقاط الضوء.");
+  }
+
+  var ratio = areaA / areaB;
+  if (ratio > 0.88 && ratio < 1.12) {
+    diffs.push("مساحة المستشعر متشابهة، وهي أهم من عدد الميجابكسل في الحفاظ على التفاصيل.");
+  } else if (ratio > 1) {
+    diffs.push("مستشعر الأندرويد أكبر مساحةً من مستشعر الآيفون، وقد يعوض جزءاً من فرق المعالجة.");
+  } else {
+    diffs.push("مستشعر الآيفون أكبر مساحةً، لذلك قد يكون أنظف في التفاصيل والإضاءة الضعيفة.");
+  }
+
+  if (android.chip >= ip.chip - 4) {
+    diffs.push("قوة المعالج ومعالجة الصور متقاربة، مع استمرار اختلاف أسلوب ألوان كل شركة.");
+  } else {
+    diffs.push("المعالج ومعالجة الصور في " + ip.name + " يمنحان الآيفون أفضلية في HDR والمعالجة الحسابية.");
+  }
+
+  diffs.push("وزن الميجابكسل هنا 4% فقط؛ لأن دقة العدسة وحدها لا تضمن صورة أفضل.");
+
+  return { phone: ip, score: score, metrics: metrics, diffs: diffs };
+}
+
+function jokeText(gen) {
+  if (gen <= 8) return "بصراحة؟ كاميرتك اختارت تشتغل بروح الزمن الجميل — الصورة ممكن تطلع وثيقة تاريخية أكثر منها صورة صباحية 😂";
+  if (gen <= 11) return "الكاميرتان في منطقة وسط: لا يطلق عليهما وحش الجيل الجديد، ولا يرضى عنهما بائع إعلانات الميجابكسل 🤣";
+  if (gen <= 13) return "النتيجة محترمة! كاميرتك عارفة تطلع صور تفرح صاحبها، وتفضل تتكتم على عمرها التقني 😉";
+  if (gen <= 15) return "قربت من القمة.. بس لو الآيفون اتكلم كان هيقولك: التشابه حلو، لكن لسه المعركة في المعالجة 📸";
+  return "يا سلام! كاميرتك من الطبقة اللي بتقف جنب الآيفون وتكمل حديثه من غير ما تتكسّف 🔥";
+}
+
+function escapeText(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function escapeAttr(s) { return escapeText(s); }
+
+function runDisplay() {
+  if (!currentAndroid || !currentRanked.length) return;
+
+  var bestIndex = currentRanked.findIndex(function (x) { return x.phone.name === selectedIPhone.name; });
+  if (bestIndex === -1) { selectedIPhone = currentRanked[0].phone; bestIndex = 0; }
+  var current = currentRanked[bestIndex];
+
+  document.getElementById("sourceText").textContent = isLiveSource
+    ? "مواصفات مسحوبة مباشرة من ويكيبيديا"
+    : "نتيجة من البيانات الاحتياطية المحفوظة (بدون اتصال أو نتيجة حية)";
+
+  document.getElementById("resultTitle").innerHTML = "كاميرتك تعادل <span>" + current.phone.arLabel + "</span>";
+  document.getElementById("jokeText").textContent = jokeText(current.phone.gen);
+  document.getElementById("scoreNumber").textContent = current.score + "%";
+  document.getElementById("scoreRing").style.setProperty("--score-angle", (current.score * 3.6) + "deg");
+  document.getElementById("androidTitle").textContent = currentAndroid.name;
+  document.getElementById("iphoneTitle").textContent = current.phone.name;
+  document.getElementById("matchLabel").textContent = bestIndex === 0 ? "أقرب تطابق بصري" : "مقارنة مع بديل اخترته";
+
+  var metricsHTML = "";
+  current.metrics.forEach(function (m) {
+    metricsHTML += '<div class="metric">' +
+      '<div class="metric-head"><span>' + m.label + ' <small style="color:#888">(وزن ' + m.weight + ')</small></span><span>' + m.score + '%</span></div>' +
+      '<div class="metric-values"><span>' + escapeText(m.a) + '</span><span>⇄</span><span>' + escapeText(m.b) + '</span></div>' +
+      '<div class="track"><i style="width:' + m.score + '%"></i></div></div>';
+  });
+  document.getElementById("metricsBox").innerHTML = metricsHTML;
+
+  document.getElementById("diffList").innerHTML = current.diffs.map(function (d) {
+    return "<li>" + escapeText(d) + "</li>";
+  }).join("");
+
+  var altHTML = "";
+  currentRanked.slice(0, 6).forEach(function (item) {
+    var isSelected = item.phone.name === selectedIPhone.name;
+    altHTML += '<button type="button" class="alt-btn' + (isSelected ? " selected" : "") + '" data-iphone="' + escapeAttr(item.phone.name) + '">' +
+      '<span><strong>' + escapeText(item.phone.name) + '</strong><small>f/' + item.phone.f + ' · ' + item.phone.mp + 'MP</small></span>' +
+      '<b>' + item.score + '%</b></button>';
+  });
+  document.getElementById("altGrid").innerHTML = altHTML;
+
+  document.querySelectorAll(".alt-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.getAttribute("data-iphone");
+      var found = currentRanked.find(function (x) { return x.phone.name === name; });
+      if (found) {
+        selectedIPhone = found.phone;
+        runDisplay();
+      }
+    });
+  });
+
+  document.getElementById("resultSection").classList.add("show");
+}
+
+function buildSearchUrl(query) {
+  var base = window.location.href.split("#")[0].split("?")[0];
+  return base + "?q=" + encodeURIComponent(query);
+}
+
+function summaryText() {
+  var item = currentRanked.find(function (x) { return x.phone.name === selectedIPhone.name; }) || currentRanked[0];
+  var url = buildSearchUrl(currentQuery);
+  var points = item.diffs.slice(0, 3).join("\n• ");
+  return "كاميرتك آيفون كام\n" +
+    "موبايل " + currentAndroid.name + "\n" +
+    "كاميرتك تعادل " + item.phone.arLabel + " (" + item.phone.name + ")\n" +
+    "نسبة التقارب: " + item.score + "%\n" +
+    "أهم الفروق:\n• " + points + "\n" +
+    "المقارنة حسب الفتحة 24% والمستشعر 22% والمعالج 20% وبقية العوامل 30%، والميجابكسل 4% فقط.\n" +
+    "رابط البحث: " + url;
+}
+
+function runSearch(forcedQuery) {
+  var q = String(forcedQuery || input.value).trim();
+  if (!q) {
+    showError("اكتب اسم هاتف أندرويد أولاً، مثل Galaxy S24 Ultra أو Pixel 9 Pro.");
+    input.focus();
+    return;
+  }
+
+  closeSuggestions();
+  hideError();
+  setLoading(true);
+  input.value = q;
+  clearBtn.classList.add("show");
+  currentQuery = q;
+
+  searchWikipedia(q).then(function (livePhone) {
+    if (livePhone) {
+      currentAndroid = livePhone;
+      isLiveSource = true;
+    } else {
+      var backup = findFallback(q);
+      if (!backup) {
+        setLoading(false);
+        showError("لم نجد مواصفات مؤكدة لهذا الاسم حالياً. جرّب كتابة الموديل بالإنجليزية بوضوح، مثل: Xiaomi 14 أو OnePlus 12.");
+        return;
+      }
+      currentAndroid = backup;
+      isLiveSource = false;
+    }
+
+    currentRanked = IPHONES.map(function (ip) {
+      return makeComparison(currentAndroid, ip);
+    }).sort(function (a, b) {
+      return b.score - a.score;
+    });
+    selectedIPhone = currentRanked[0].phone;
+
+    try {
+      if (window.location.protocol.indexOf("http") === 0) {
+        window.history.replaceState({}, "", buildSearchUrl(q));
+      }
+    } catch (e) {}
+
+    runDisplay();
+    setLoading(false);
+    document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  }).catch(function () {
+    var backup = findFallback(q);
+    setLoading(false);
+
+    if (!backup) {
+      showError("تعذّر الاتصال بويكيبيديا الآن، وهذا الهاتف غير موجود في البيانات الاحتياطية. تأكد من الإنترنت وجرّب كتابة الموديل بالإنجليزية.");
+      return;
+    }
+
+    currentAndroid = backup;
+    isLiveSource = false;
+    currentRanked = IPHONES.map(function (ip) {
+      return makeComparison(currentAndroid, ip);
+    }).sort(function (a, b) { return b.score - a.score; });
+    selectedIPhone = currentRanked[0].phone;
+    runDisplay();
+    document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+function offlineSuggestions(q) {
+  var lower = q.toLowerCase();
+  var found = FALLBACK.filter(function (p) {
+    return p.name.toLowerCase().indexOf(lower) !== -1;
+  }).map(function (p) { return p.name; }).slice(0, 5);
+  renderSuggestions(found, true);
+}
+
+input.addEventListener("input", function () {
+  clearBtn.classList.toggle("show", input.value.length > 0);
+  hideError();
+  clearTimeout(debounceTimer);
+
+  var q = input.value.trim();
+  if (q.length < 2) { closeSuggestions(); return; }
+
+  debounceTimer = setTimeout(function () {
+    liveSuggestions(q).then(function (items) {
+      if (input.value.trim() === q && items.length) renderSuggestions(items, false);
+      else if (input.value.trim() === q) offlineSuggestions(q);
+    }).catch(function () {
+      if (input.value.trim() === q) offlineSuggestions(q);
+    });
+  }, 360);
+});
+
+input.addEventListener("focus", function () {
+  if (input.value.trim().length >= 2 && suggestions.length) sugBox.classList.add("open");
+});
+
+input.addEventListener("keydown", function (e) {
+  var items = sugBox.querySelectorAll(".suggestion");
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!sugBox.classList.contains("open") || !items.length) return;
+    e.preventDefault();
+    activeSuggestion = e.key === "ArrowDown"
+      ? (activeSuggestion + 1) % items.length
+      : (activeSuggestion - 1 + items.length) % items.length;
+    items.forEach(function (el, i) { el.classList.toggle("active", i === activeSuggestion); });
+    items[activeSuggestion].scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    if (activeSuggestion >= 0 && suggestions[activeSuggestion] && sugBox.classList.contains("open")) {
+      input.value = suggestions[activeSuggestion];
+    }
+    runSearch();
+  } else if (e.key === "Escape") {
+    closeSuggestions();
+  }
+});
+
+document.addEventListener("click", function (e) {
+  if (!e.target.closest(".search-box")) closeSuggestions();
+});
+
+clearBtn.addEventListener("click", function () {
+  input.value = "";
+  clearBtn.classList.remove("show");
+  closeSuggestions();
+  input.focus();
+});
+
+searchBtn.addEventListener("click", function () { runSearch(); });
+
+document.getElementById("waBtn").addEventListener("click", function () {
+  if (!currentAndroid) return;
+  var url = "https://wa.me/?text=" + encodeURIComponent(summaryText());
+  window.open(url, "_blank", "noopener");
+});
+
+function copyFallback(text, done) {
+  var area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(area);
+  done();
+}
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+  if (!currentAndroid) return;
+  var btn = this;
+  var text = summaryText();
+  var done = function () {
+    btn.textContent = "تم نسخ الملخص ✓";
+    setTimeout(function () { btn.textContent = "نسخ الملخص"; }, 2200);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(function () { copyFallback(text, done); });
+  } else {
+    copyFallback(text, done);
+  }
+});
+
+(function () {
+  try {
+    var q = new URLSearchParams(window.location.search).get("q");
+    if (q) {
+      input.value = q;
+      runSearch(q);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
