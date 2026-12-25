@@ -8,648 +8,607 @@
   <style>
     :root {
       --green: #0bbf86;
-      --dark-green: #078d63;
-      --light-green: #e9fbf4;
-      --black: #151917;
-      --gray: #68716c;
-      --border: #dde5e1;
-      --bg: #f4f7f5;
+      --green-dark: #078f65;
+      --green-soft: #e9fbf4;
+      --ink: #141816;
+      --muted: #67716b;
+      --line: #dce5e0;
+      --soft: #f3f7f5;
+      --bg: #f5f8f6;
       --white: #ffffff;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--black);
       font-family: Tahoma, Arial, sans-serif;
-      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
     }
     button, input { font: inherit; }
     button { cursor: pointer; }
-    .container {
-      width: 100%;
-      max-width: 760px;
+    .wrap {
+      max-width: 920px;
       margin: auto;
-      padding: 0 14px 40px;
+      padding: 0 15px 40px;
     }
-    .header {
+    .topbar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 18px 2px;
-      border-bottom: 1px solid var(--border);
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 9px;
       font-weight: bold;
-      font-size: 18px;
+      font-size: 17px;
     }
-    .logo {
+    .brand-icon {
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: var(--black);
-      border: 4px solid var(--green);
+      background: var(--ink);
       position: relative;
     }
-    .logo::after {
+    .brand-icon::before {
       content: "";
       position: absolute;
-      width: 8px;
-      height: 8px;
+      inset: 6px;
+      border-radius: 50%;
+      border: 3px solid var(--green);
+    }
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--green);
-      top: 9px;
-      left: 9px;
+      top: 14px;
+      left: 14px;
     }
-    .badge {
+    .pill {
+      color: var(--green-dark);
+      background: var(--green-soft);
       font-size: 11px;
-      color: var(--dark-green);
-      background: var(--light-green);
+      font-weight: bold;
       padding: 5px 10px;
       border-radius: 30px;
-      font-weight: bold;
     }
     .hero {
+      padding: 30px 4px 21px;
       text-align: center;
-      padding: 32px 5px 22px;
     }
     .hero h1 {
-      font-size: clamp(29px, 8vw, 48px);
-      line-height: 1.25;
+      font-size: clamp(30px, 8vw, 52px);
+      line-height: 1.2;
       margin: 0 0 12px;
+      letter-spacing: -1px;
     }
     .hero h1 span { color: var(--green); }
     .hero p {
-      color: var(--gray);
+      color: var(--muted);
       font-size: 14px;
-      max-width: 570px;
       margin: auto;
+      max-width: 640px;
       line-height: 1.9;
     }
-    .box {
+    .card {
       background: var(--white);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 22px;
-      padding: 21px;
-      box-shadow: 0 10px 30px rgba(20, 40, 30, 0.04);
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(20, 40, 30, .04);
     }
-    label {
+    .label {
       display: block;
       font-weight: bold;
       font-size: 14px;
       margin-bottom: 10px;
     }
-    .picker { position: relative; }
-    .search-wrap { position: relative; }
+    .search-box { position: relative; }
+    .input-wrap { position: relative; }
     input {
       width: 100%;
       height: 56px;
-      border: 1.5px solid #cbd5cf;
+      border: 1.5px solid #c8d3cd;
       border-radius: 13px;
       background: #fff;
-      color: var(--black);
-      padding: 0 42px 0 42px;
+      color: var(--ink);
+      padding: 0 43px 0 44px;
       outline: none;
-      font-size: 14px;
       direction: ltr;
       text-align: left;
+      font-size: 14px;
     }
     input:focus {
       border-color: var(--green);
-      box-shadow: 0 0 0 4px rgba(11, 191, 134, 0.12);
+      box-shadow: 0 0 0 4px rgba(11, 191, 134, .12);
     }
-    .search-symbol {
+    .search-icon {
       position: absolute;
-      right: 14px;
+      right: 15px;
       top: 15px;
-      font-size: 20px;
+      font-size: 22px;
       color: #7b8580;
       pointer-events: none;
     }
-    .clear {
-      display: none;
+    .clear-btn {
       position: absolute;
-      left: 6px;
-      top: 7px;
-      width: 42px;
-      height: 42px;
+      left: 5px;
+      top: 6px;
+      width: 44px;
+      height: 44px;
       border: 0;
       background: transparent;
-      color: #89938e;
+      color: #7e8882;
       font-size: 25px;
+      display: none;
     }
-    .clear.visible { display: block; }
-    .list {
+    .clear-btn.show { display: block; }
+    .suggestions {
       display: none;
       position: absolute;
       top: 63px;
       right: 0;
       left: 0;
-      z-index: 20;
-      max-height: 285px;
+      z-index: 30;
+      max-height: 295px;
       overflow-y: auto;
       background: #fff;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 14px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.13);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, .14);
     }
-    .list.open { display: block; }
-    .item {
+    .suggestions.open { display: block; }
+    .suggestion-head {
+      padding: 8px 12px;
+      font-size: 10px;
+      color: var(--muted);
+      background: #f7faf8;
+      border-bottom: 1px solid var(--line);
+    }
+    .suggestion {
       width: 100%;
+      min-height: 46px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 13px;
       background: #fff;
+      color: var(--ink);
       border: 0;
-      border-bottom: 1px solid #eff2f0;
+      border-bottom: 1px solid #eef2f0;
+      padding: 10px 13px;
       text-align: left;
       direction: ltr;
-      color: var(--black);
       font-size: 13px;
     }
-    .item:hover, .item.active { background: var(--light-green); }
-    .item small {
-      direction: rtl;
-      color: var(--gray);
-      font-size: 10px;
-      white-space: nowrap;
-    }
-    .no-result {
-      padding: 18px 12px;
-      text-align: center;
-      color: var(--gray);
-      font-size: 12px;
-    }
-    .quick-title {
-      margin-top: 15px;
-      margin-bottom: 8px;
-      font-size: 11px;
-      color: var(--gray);
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: #fafcfa;
-      border-radius: 30px;
-      padding: 6px 10px;
-      font-size: 11px;
-      direction: ltr;
-      color: #3d4742;
-    }
-    .chip:hover {
-      border-color: var(--green);
-      color: var(--dark-green);
-    }
-    .main-btn {
+    .suggestion:hover, .suggestion.active { background: var(--green-soft); }
+    .suggestion span:last-child { color: var(--green-dark); font-size: 12px; }
+    .search-btn {
       width: 100%;
       min-height: 56px;
-      margin-top: 19px;
+      margin-top: 14px;
       border: 0;
       border-radius: 13px;
-      background: var(--black);
+      background: var(--ink);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
-    .main-btn:hover { background: #2c332f; }
-    .main-btn:active { transform: scale(0.99); }
+    .search-btn:hover { background: #2c342f; }
+    .search-btn:disabled { opacity: .7; cursor: wait; }
+    .spinner {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      animation: spin .8s linear infinite;
+      display: none;
+    }
+    .loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .error {
       display: none;
-      margin: 10px 2px 0;
-      color: #c93838;
+      margin: 11px 2px 0;
+      color: #c53232;
+      background: #fff1f1;
+      border-radius: 9px;
+      padding: 9px 11px;
       font-size: 12px;
-      font-weight: bold;
     }
-    .error.visible { display: block; }
-    .rules {
+    .error.show { display: block; }
+    .weights-card {
       margin-top: 14px;
       background: #fff;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 16px;
+      padding: 17px;
     }
-    .rules h3 {
-      margin: 0 0 11px;
-      font-size: 13px;
-    }
+    .weights-card h3 { margin: 0 0 11px; font-size: 13px; }
     .weights {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 7px;
     }
     .weight {
-      background: #f4f8f6;
+      background: var(--soft);
       border-radius: 10px;
-      padding: 9px 4px;
+      padding: 10px 4px;
       text-align: center;
     }
     .weight b {
       display: block;
-      color: var(--dark-green);
-      font-size: 17px;
+      color: var(--green-dark);
+      font-size: 18px;
       direction: ltr;
     }
-    .weight span {
-      color: var(--gray);
-      font-size: 10px;
-    }
-    #resultArea {
-      display: none;
-      margin-top: 22px;
-      scroll-margin-top: 15px;
-    }
-    #resultArea.show {
-      display: block;
-      animation: showUp 0.4s ease;
-    }
-    @keyframes showUp {
+    .weight span { font-size: 10px; color: var(--muted); line-height: 1.4; display: block; }
+    .weight.low { background: #fff4f4; }
+    .weight.low b { color: #b14b4b; }
+
+    #resultSection { display: none; margin-top: 22px; scroll-margin-top: 14px; }
+    #resultSection.show { display: block; animation: appear .4s ease; }
+    @keyframes appear {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: none; }
     }
-    .result-card {
-      border-radius: 23px;
+    .result-main {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 24px;
       overflow: hidden;
-      background: var(--black);
-      color: #fff;
-      box-shadow: 0 16px 40px rgba(20, 30, 25, 0.15);
+      box-shadow: 0 16px 42px rgba(20, 35, 27, .15);
     }
-    .result-head {
-      text-align: center;
-      padding: 26px 18px 20px;
+    .result-top { padding: 25px 20px 21px; text-align: center; }
+    .source-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #9ff2d3;
+      background: rgba(11, 191, 134, .13);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 30px;
+      margin-bottom: 12px;
     }
-    .result-label {
-      color: var(--green);
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 10px;
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .result-top h2 {
+      font-size: clamp(24px, 6.6vw, 39px);
+      line-height: 1.38;
+      margin: 0 0 11px;
     }
-    .result-head h2 {
-      margin: 0 0 14px;
-      font-size: clamp(25px, 7vw, 38px);
-      line-height: 1.4;
-    }
-    .result-head h2 span { color: var(--green); }
+    .result-top h2 span { color: var(--green); }
     .joke {
-      max-width: 520px;
+      max-width: 540px;
       margin: auto;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 11px 13px;
-      color: #edf2ef;
+      color: #dfe7e3;
       font-size: 13px;
-      line-height: 1.85;
+      line-height: 1.8;
     }
-    .score-row {
+    .big-score-row {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 20px;
-      padding: 0 15px 23px;
+      gap: 19px;
+      padding: 0 18px 23px;
     }
-    .circle {
-      width: 88px;
-      height: 88px;
+    .score-ring {
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #37e2ae, #0b6549 48%, #0b0e0c 75%);
-      border: 6px solid #3c4742;
+      background: conic-gradient(var(--green) var(--score-angle), #2c3530 0);
+      padding: 8px;
+      flex-shrink: 0;
+    }
+    .score-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      font-size: 21px;
+      font-size: 24px;
       font-weight: bold;
       direction: ltr;
-      box-shadow: 0 0 28px rgba(11, 191, 134, 0.3);
     }
-    .score-info strong {
-      display: block;
-      color: var(--green);
-      font-size: 27px;
-      direction: ltr;
+    .phone-pair {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
     }
-    .score-info small { color: #bfc8c3; font-size: 10px; }
+    .phone-pair strong { font-size: 16px; direction: ltr; unicode-bidi: isolate; }
+    .phone-pair small { display: block; color: #aeb9b3; font-size: 11px; }
     .result-body {
       background: #fff;
-      color: var(--black);
-      padding: 20px;
+      color: var(--ink);
+      padding: 22px;
     }
-    .chosen {
-      text-align: center;
-      color: var(--gray);
-      font-size: 12px;
-      margin: 0 0 15px;
-    }
-    .chosen b { color: var(--black); direction: ltr; unicode-bidi: isolate; }
-    .specs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 17px;
     }
-    .spec {
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 4px;
-      text-align: center;
+    .section-title small { font-size: 10px; color: var(--muted); font-weight: normal; }
+    .metric {
+      padding: 11px 0;
+      border-bottom: 1px solid #edf1ef;
     }
-    .spec b {
-      display: block;
-      font-size: 13px;
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+    .metric-head span:last-child { font-weight: bold; color: var(--green-dark); direction: ltr; }
+    .metric-values {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
       direction: ltr;
-      margin-bottom: 4px;
+      margin-bottom: 7px;
     }
-    .spec span { font-size: 10px; color: var(--gray); }
-    .whatsapp {
-      min-height: 54px;
+    .track { height: 6px; background: #e9eeeb; border-radius: 10px; overflow: hidden; }
+    .track i { display: block; height: 100%; background: var(--green); border-radius: 10px; }
+    .diff-box {
+      margin: 18px 0;
+      background: var(--soft);
       border-radius: 13px;
-      background: #25d366;
-      color: #082d17;
+      padding: 14px 16px;
+    }
+    .diff-box h3 { margin: 0 0 7px; font-size: 14px; }
+    .diff-box ul { margin: 0; padding-right: 18px; font-size: 12px; color: #445049; line-height: 1.95; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 9px;
+    }
+    .wa-btn, .copy-btn {
+      min-height: 52px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-decoration: none;
       font-weight: bold;
-      font-size: 15px;
+      font-size: 13px;
+      text-decoration: none;
     }
-    .whatsapp:hover { background: #20c45c; }
-    .again {
-      width: 100%;
-      min-height: 44px;
-      border: 0;
-      background: transparent;
-      color: var(--gray);
-      font-size: 12px;
-      margin-top: 7px;
+    .wa-btn { background: #25d366; color: #092f1a; }
+    .wa-btn:hover { background: #20c45c; }
+    .copy-btn { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+    .alternatives { margin-top: 18px; }
+    .alt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
     }
+    .alt-btn {
+      min-height: 76px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px;
+      text-align: right;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .alt-btn:hover, .alt-btn.selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .alt-btn strong { display: block; font-size: 13px; direction: ltr; text-align: right; }
+    .alt-btn small { color: var(--muted); font-size: 10px; direction: ltr; display: block; text-align: right; }
+    .alt-btn b { color: var(--green-dark); font-size: 20px; direction: ltr; }
     footer {
       text-align: center;
-      color: var(--gray);
+      color: var(--muted);
       font-size: 11px;
+      margin-top: 24px;
       line-height: 1.9;
-      margin-top: 22px;
     }
-    @media (max-width: 480px) {
-      .container { padding-left: 10px; padding-right: 10px; }
-      .box { padding: 16px; }
-      .badge { font-size: 9px; padding: 4px 8px; }
+    @media (max-width: 600px) {
+      .wrap { padding-left: 10px; padding-right: 10px; }
+      .card { padding: 16px; }
       .weights { grid-template-columns: repeat(2, 1fr); }
-      .result-body { padding: 17px 13px; }
-      .circle { width: 76px; height: 76px; font-size: 18px; }
-      .score-info strong { font-size: 23px; }
+      .weight:last-child { grid-column: 1 / -1; }
+      .alt-grid { grid-template-columns: 1fr; }
+      .actions { grid-template-columns: 1fr; }
+      .result-body { padding: 17px 14px; }
+      .score-ring { width: 86px; height: 86px; }
+      .score-inner { font-size: 20px; }
+      .phone-pair strong { font-size: 13px; }
+      .badge-hide-mobile { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand"><span class="logo"></span>كاميرتك آيفون كام</div>
-      <span class="badge">من آيفون 6 لـ 17</span>
-    </header>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon"></span>كاميرتك آيفون كام</div>
+    <span class="pill">بحث تلقائي بالمواصفات</span>
+  </header>
 
-    <section class="hero">
-      <h1>كاميرتك تعادل <span>أنهي آيفون؟</span></h1>
-      <p>اختار موبايلك الأندرويد بسرعة من قائمة البحث، واضغط «اعرف الآن». بنقارن فتحة العدسة وحجم المستشعر والمعالج والتثبيت — مش الميجابكسل بس.</p>
+  <section class="hero">
+    <h1>اكتب موبايلك.. <span>ونجيب أقرب آيفون</span></h1>
+    <p>بحث تلقائي مباشر في مواصفات الهواتف عبر ويكيبيديا، مع مقارنة بصرية تشمل فتحة العدسة وحجم المستشعر ومعالجة الصور — وليس الميجابكسل فقط.</p>
+  </section>
+
+  <main>
+    <section class="card">
+      <label class="label" for="phoneInput">اكتب اسم أي هاتف أندرويد</label>
+      <div class="search-box">
+        <div class="input-wrap">
+          <span class="search-icon">⌕</span>
+          <input id="phoneInput" type="text" placeholder="مثال: Galaxy S25 Ultra أو Pixel 9 Pro" autocomplete="off" aria-label="اسم هاتف أندرويد" aria-expanded="false">
+          <button type="button" class="clear-btn" id="clearBtn" aria-label="مسح البحث">×</button>
+        </div>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+
+      <div class="error" id="errorBox"></div>
+      <button type="button" class="search-btn" id="searchBtn">
+        <span class="spinner"></span>
+        <span id="searchBtnText">اعرف الآن</span>
+      </button>
     </section>
 
-    <main>
-      <section class="box">
-        <label for="phoneInput">اختار موبايلك الأندرويد</label>
-        <div class="picker">
-          <div class="search-wrap">
-            <span class="search-symbol">⌕</span>
-            <input id="phoneInput" type="text" placeholder="اكتب مثل: Galaxy S23 أو Redmi Note 13" autocomplete="off" aria-label="البحث عن موبايل أندرويد" aria-expanded="false">
-            <button type="button" class="clear" id="clearBtn" aria-label="مسح البحث">×</button>
-          </div>
-          <div class="list" id="phoneList" role="listbox"></div>
+    <section class="weights-card">
+      <h3>ميزان المقارنة البصرية</h3>
+      <div class="weights">
+        <div class="weight"><b>24%</b><span>فتحة العدسة</span></div>
+        <div class="weight"><b>22%</b><span>حجم المستشعر</span></div>
+        <div class="weight"><b>20%</b><span>المعالج ومعالجة الصور</span></div>
+        <div class="weight"><b>30%</b><span>الزووم والتثبيت والفيديو</span></div>
+        <div class="weight low"><b>4%</b><span>الميجابكسل فقط</span></div>
+      </div>
+    </section>
+
+    <section id="resultSection" aria-live="polite">
+      <div class="result-main">
+        <div class="result-top">
+          <div class="source-line"><span class="dot"></span><span id="sourceText"></span></div>
+          <h2 id="resultTitle"></h2>
+          <div class="joke" id="jokeText"></div>
         </div>
-
-        <div class="quick-title">اختيارات سريعة:</div>
-        <div class="chips" id="quickChips"></div>
-
-        <div class="error" id="errorBox">اختار موديل موجود في القائمة، أو اكتب جزء واضح من اسمه واضغط عليه.</div>
-        <button type="button" class="main-btn" id="goBtn">اعرف الآن</button>
-      </section>
-
-      <section class="rules">
-        <h3>طريقة الحساب تعتمد على:</h3>
-        <div class="weights">
-          <div class="weight"><b>30%</b><span>فتحة العدسة</span></div>
-          <div class="weight"><b>25%</b><span>المستشعر</span></div>
-          <div class="weight"><b>25%</b><span>المعالج والتثبيت</span></div>
-          <div class="weight"><b>20%</b><span>الزووم ودقة العدسة</span></div>
-        </div>
-      </section>
-
-      <section id="resultArea" aria-live="polite">
-        <div class="result-card">
-          <div class="result-head">
-            <div class="result-label">النتيجة النهائية طلعت يا بطل</div>
-            <h2 id="resultTitle"></h2>
-            <div class="joke" id="jokeText"></div>
+        <div class="big-score-row">
+          <div class="score-ring" id="scoreRing">
+            <div class="score-inner" id="scoreNumber"></div>
           </div>
-
-          <div class="score-row">
-            <div class="circle" id="scoreCircle">90%</div>
-            <div class="score-info">
-              <strong id="iphoneLatin"></strong>
-              <small>نسبة التقارب البصري التقديرية</small>
+          <div class="phone-pair">
+            <div>
+              <strong id="androidTitle"></strong>
+              <small>كاميرا الأندرويد</small>
+            </div>
+            <span style="color:#0bbf86;font-size:24px">≈</span>
+            <div>
+              <strong id="iphoneTitle"></strong>
+              <small id="matchLabel">أقرب تطابق</small>
             </div>
           </div>
-
-          <div class="result-body">
-            <p class="chosen" id="chosenName"></p>
-            <div class="specs" id="specsBox"></div>
-            <a href="#" id="whatsappLink" class="whatsapp" target="_blank" rel="noopener noreferrer">مشاركة النتيجة على واتساب</a>
-            <button type="button" class="again" id="againBtn">اختار موبايل تاني</button>
-          </div>
         </div>
-      </section>
-    </main>
+      </div>
 
-    <footer>
-      النتيجة تقريبية لتقارب مواصفات الكاميرا، وقد تختلف تجربة الألوان والمعالجة في الصور الفعلية.<br>
-      كاميرتك آيفون كام — يعمل مباشرة بدون إنترنت وبدون أي ملفات خارجية
-    </footer>
-  </div>
+      <div class="result-body" style="border-radius:0 0 22px 22px;margin-top:-2px">
+        <h3 class="section-title">تفاصيل التقارب <small>النسب بجانب كل معيار</small></h3>
+        <div id="metricsBox"></div>
 
-  <script>
-    // الترتيب: الاسم، الميجابكسل، فتحة العدسة، مقام المستشعر 1/x، قوة المعالج، OIS، الزووم
-    // قائمة الأندرويد فقط، ولا تحتوي على أي آيفون.
-    var androidData = [
-      ["Samsung Galaxy S25 Ultra",200,1.7,1.4,97,1,5],
-      ["Samsung Galaxy S24 Ultra",200,1.7,1.3,94,1,5],
-      ["Samsung Galaxy S24 Plus",50,1.8,1.56,92,1,3],
-      ["Samsung Galaxy S24",50,1.8,1.56,92,1,3],
-      ["Samsung Galaxy S23 Ultra",200,1.7,1.3,89,1,10],
-      ["Samsung Galaxy S23 Plus",50,1.8,1.56,88,1,3],
-      ["Samsung Galaxy S23 FE",50,1.8,1.56,82,1,3],
-      ["Samsung Galaxy S23",50,1.8,1.56,88,1,3],
-      ["Samsung Galaxy S22 Ultra",108,1.8,1.33,84,1,10],
-      ["Samsung Galaxy S22",50,1.8,1.56,82,1,3],
-      ["Samsung Galaxy S21 Ultra",108,1.8,1.33,78,1,10],
-      ["Samsung Galaxy S21 FE",12,1.8,1.76,75,1,3],
-      ["Samsung Galaxy Note 20 Ultra",108,1.8,1.33,76,1,5],
-      ["Samsung Galaxy Z Fold 6",50,1.8,1.56,92,1,3],
-      ["Samsung Galaxy Z Flip 6",50,1.8,1.8,92,1,2],
-      ["Samsung Galaxy A56",50,1.8,1.56,67,1,2],
-      ["Samsung Galaxy A55",50,1.8,1.56,64,1,2],
-      ["Samsung Galaxy A54",50,1.8,1.56,62,1,2],
-      ["Samsung Galaxy A35",50,1.8,1.96,57,1,2],
-      ["Samsung Galaxy A34",48,1.8,1.97,54,1,2],
-      ["Samsung Galaxy A26",50,1.8,2,55,1,2],
-      ["Samsung Galaxy A16",50,1.8,2.2,50,0,2],
-      ["Samsung Galaxy A15",50,1.8,2,49,0,2],
-      ["Samsung Galaxy A06",50,1.8,2.4,41,0,2],
-      ["Samsung Galaxy M54",108,1.8,1.67,61,1,2],
-      ["Samsung Galaxy M34",50,1.8,1.97,53,1,2],
-      ["Google Pixel 9 Pro XL",50,1.68,1.31,88,1,5],
-      ["Google Pixel 9 Pro",50,1.68,1.31,88,1,5],
-      ["Google Pixel 9",50,1.68,1.31,86,1,2],
-      ["Google Pixel 8 Pro",50,1.68,1.31,84,1,5],
-      ["Google Pixel 8a",64,1.89,1.73,78,1,2],
-      ["Google Pixel 8",50,1.68,1.31,82,1,2],
-      ["Google Pixel 7 Pro",50,1.85,1.31,77,1,5],
-      ["Google Pixel 7a",64,1.89,1.73,75,1,2],
-      ["Google Pixel 7",50,1.85,1.31,77,1,2],
-      ["Google Pixel 6 Pro",50,1.9,1.31,72,1,4],
-      ["Google Pixel 6a",12.2,1.7,2.55,71,1,2],
-      ["Google Pixel 6",50,1.9,1.31,72,1,2],
-      ["Xiaomi 15 Ultra",50,1.63,1,97,1,4.3],
-      ["Xiaomi 15",50,1.62,1.31,95,1,2.6],
-      ["Xiaomi 14 Ultra",50,1.63,1,93,1,5],
-      ["Xiaomi 14 Pro",50,1.42,1.31,92,1,3.2],
-      ["Xiaomi 14",50,1.6,1.31,91,1,3.2],
-      ["Xiaomi 13T Pro",50,1.59,1.28,87,1,2],
-      ["Xiaomi 13T",50,1.88,1.28,76,1,2],
-      ["Xiaomi 13",50,1.8,1.49,85,1,3.2],
-      ["Xiaomi Redmi Note 14 Pro Plus",200,1.65,1.4,74,1,2],
-      ["Xiaomi Redmi Note 14 Pro",200,1.65,1.4,66,1,2],
-      ["Xiaomi Redmi Note 14",108,1.67,1.67,57,0,2],
-      ["Xiaomi Redmi Note 13 Pro Plus",200,1.65,1.4,68,1,2],
-      ["Xiaomi Redmi Note 13 Pro",200,1.65,1.4,61,1,2],
-      ["Xiaomi Redmi Note 13",108,1.67,1.67,55,0,2],
-      ["Xiaomi Redmi Note 12 Pro Plus",200,1.65,1.4,63,1,2],
-      ["Xiaomi Redmi Note 12 Pro",50,1.88,1.56,58,1,2],
-      ["Xiaomi Redmi Note 12",48,1.79,2,50,0,2],
-      ["Xiaomi Redmi 13C",50,1.8,2.5,42,0,2],
-      ["Xiaomi Redmi 12",50,1.8,2.4,47,0,2],
-      ["Xiaomi POCO F6 Pro",50,1.68,1.55,89,1,2],
-      ["Xiaomi POCO F6",50,1.59,1.95,85,1,2],
-      ["Xiaomi POCO X6 Pro",64,1.7,1.97,74,1,2],
-      ["Xiaomi POCO X6",64,1.79,2,62,1,2],
-      ["Xiaomi POCO M6 Pro",64,1.79,1.97,61,1,2],
-      ["OnePlus 13",50,1.6,1.4,96,1,3],
-      ["OnePlus 12",50,1.6,1.43,93,1,3],
-      ["OnePlus 11",50,1.8,1.56,86,1,2],
-      ["OnePlus 10 Pro",48,1.8,1.43,79,1,3.3],
-      ["OnePlus Nord 4",50,1.8,1.95,78,1,2],
-      ["OnePlus Nord 3",50,1.88,1.56,75,1,2],
-      ["OnePlus Nord CE 3",50,1.8,1.95,68,1,2],
-      ["OPPO Find X8 Pro",50,1.6,1.28,96,1,6],
-      ["OPPO Reno 13 Pro",50,1.8,1.56,80,1,3.5],
-      ["OPPO Reno 11 Pro",50,1.8,1.56,75,1,2],
-      ["OPPO Reno 10 Pro",50,1.8,1.56,67,1,2],
-      ["OPPO A78",50,1.7,2.76,48,0,2],
-      ["realme GT 6",50,1.69,1.4,93,1,2],
-      ["realme 13 Pro Plus",50,1.88,1.56,76,1,3],
-      ["realme 12 Pro Plus",50,1.75,1.56,70,1,3],
-      ["realme 11 Pro Plus",200,1.69,1.4,66,1,2],
-      ["vivo X200 Pro",50,1.57,1.28,97,1,3.7],
-      ["vivo X100 Pro",50,1.75,1,93,1,4.3],
-      ["vivo V30 Pro",50,1.88,1.56,78,1,2],
-      ["vivo V29",50,1.88,1.56,69,1,2],
-      ["HONOR Magic6 Pro",50,1.4,1.3,93,1,2.5],
-      ["HONOR 200 Pro",50,1.9,1.3,80,1,2.5],
-      ["HONOR 90",200,1.75,1.4,69,0,2],
-      ["HONOR X9b",108,1.75,1.67,60,0,2],
-      ["Nothing Phone 3a Pro",50,1.88,1.56,78,1,3],
-      ["Nothing Phone 2",50,1.88,1.56,80,1,2],
-      ["Nothing Phone 2a",50,1.88,1.56,73,1,2],
-      ["Huawei Pura 70 Ultra",50,1.6,1,80,1,3.5],
-      ["Huawei P60 Pro",48,1.4,1.4,72,1,3.5],
-      ["Infinix Zero 40",108,1.75,1.67,66,1,2],
-      ["Tecno Camon 30 Pro",50,1.88,1.56,64,1,2]
-    ];
+        <div class="diff-box">
+          <h3>شرح مبسط للفروق</h3>
+          <ul id="diffList"></ul>
+        </div>
 
-    var androidPhones = androidData.map(function (a) {
-      return {
-        name: a[0], mp: a[1], aperture: a[2], denom: a[3],
-        chip: a[4], ois: a[5] === 1, zoom: a[6]
-      };
-    });
+        <div class="actions">
+          <button type="button" class="wa-btn" id="waBtn">مشاركة النتيجة على واتساب</button>
+          <button type="button" class="copy-btn" id="copyBtn">نسخ الملخص</button>
+        </div>
 
-    // من آيفون 6 حتى آيفون 17 (لا تظهر هذه القائمة في الاختيار)
-    // الترتيب: الاسم بعد كلمة iPhone، رقم الجيل للدعابة، MP، الفتحة، المستشعر، المعالج، OIS، الزووم
-    var iphoneData = [
-      ["6",6,8,2.2,3.2,40,0,1],
-      ["6 Plus",6,8,2.2,3.2,40,1,1],
-      ["6s",6,12,2.2,2.93,45,0,1],
-      ["6s Plus",6,12,2.2,2.93,45,1,1],
-      ["7",7,12,1.8,2.93,50,1,1],
-      ["7 Plus",7,12,1.8,2.93,50,1,2],
-      ["8",8,12,1.8,2.93,55,1,1],
-      ["8 Plus",8,12,1.8,2.93,55,1,2],
-      ["X",10,12,1.8,2.93,57,1,2],
-      ["XR",11,12,1.8,2.55,62,1,1],
-      ["XS",10,12,1.8,2.55,63,1,2],
-      ["XS Max",10,12,1.8,2.55,63,1,2],
-      ["11",11,12,1.8,2.55,68,1,1],
-      ["11 Pro",11,12,1.8,2.55,69,1,2],
-      ["11 Pro Max",11,12,1.8,2.55,69,1,2],
-      ["12",12,12,1.6,2.55,74,1,2],
-      ["12 mini",12,12,1.6,2.55,74,1,2],
-      ["12 Pro",12,12,1.6,2.55,75,1,2],
-      ["12 Pro Max",12,12,1.6,2.4,76,1,2.5],
-      ["13",13,12,1.6,1.87,80,1,2],
-      ["13 mini",13,12,1.6,1.87,80,1,2],
-      ["13 Pro",13,12,1.5,1.65,82,1,3],
-      ["13 Pro Max",13,12,1.5,1.65,82,1,3],
-      ["14",14,12,1.5,1.65,83,1,2],
-      ["14 Plus",14,12,1.5,1.65,83,1,2],
-      ["14 Pro",14,48,1.78,1.28,86,1,3],
-      ["14 Pro Max",14,48,1.78,1.28,86,1,3],
-      ["15",15,48,1.6,1.56,87,1,2],
-      ["15 Plus",15,48,1.6,1.56,87,1,2],
-      ["15 Pro",15,48,1.78,1.28,90,1,3],
-      ["15 Pro Max",15,48,1.78,1.28,91,1,5],
-      ["16",16,48,1.6,1.56,91,1,2],
-      ["16 Plus",16,48,1.6,1.56,91,1,2],
-      ["16 Pro",16,48,1.78,1.28,94,1,5],
-      ["16 Pro Max",16,48,1.78,1.28,95,1,5],
-      ["17",17,48,1.6,1.56,95,1,2],
-      ["Air",17,48,1.6,1.56,97,1,2],
-      ["17 Pro",17,48,1.78,1.28,99,1,4],
-      ["17 Pro Max",17,48,1.78,1.28,99,1,4]
-    ];
+        <div class="alternatives">
+          <h3 class="section-title">ترتيب أقرب موديلات آيفون <small>اضغط على أي موديل لمقارنته</small></h3>
+          <div class="alt-grid" id="altGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    var iphones = iphoneData.map(function (a) {
-      return {
-        name: "iPhone " + a[0],
-        gen: a[1], mp: a[2], aperture: a[3], denom: a[4],
-        chip: a[5], ois: a[6] === 1, zoom: a[7]
-      };
-    });
+  <footer>
+    نتيجة المقارنة تقديرية لتشابه السلوك البصري حسب المواصفات، ولا تعني تطابق ألوان الصور تماماً.<br>
+    البحث الحي يحتاج اتصالاً بالإنترنت، وعند ضعفه يعمل الموقع ببيانات الهواتف الشائعة المحفوظة داخله.
+  </footer>
+</div>
 
-    var aliases = {
-      "سامسونج":"Samsung", "جالاكسي":"Galaxy", "جلاكسي":"Galaxy",
-      "شاومي":"Xiaomi", "ريدمي":"Redmi", "بوكو":"POCO",
-      "جوجل":"Google", "بيكسل":"Pixel", "وان بلس":"OnePlus",
-      "اوبو":"OPPO", "أوبو":"OPPO", "ريلمي":"realme", "فيفو":"vivo",
-      "هونر":"HONOR", "هواوي":"Huawei"
-    };
+<script>
+/* ================= بيانات آيفون: من iPhone 6 إلى iPhone 17 ================= */
+/* الاسم بعد iPhone، الجيل، MP، الفتحة، مقام المستشعر، المعالج، OIS، الزووم */
+var IPHONE_DATA = [
+  ["6",6,8,2.2,3.2,40,0,1],["6 Plus",6,8,2.2,3.2,40,1,1],
+  ["6s",6,12,2.2,2.93,45,0,1],["6s Plus",6,12,2.2,2.93,45,1,1],
+  ["7",7,12,1.8,2.93,50,1,1],["7 Plus",7,12,1.8,2.93,50,1,2],
+  ["8",8,12,1.8,2.93,55,1,1],["8 Plus",8,12,1.8,2.93,55,1,2],
+  ["X",10,12,1.8,2.93,57,1,2],["XR",11,12,1.8,2.55,62,1,1],
+  ["XS",10,12,1.8,2.55,63,1,2],["XS Max",10,12,1.8,2.55,63,1,2],
+  ["11",11,12,1.8,2.55,68,1,1],["11 Pro",11,12,1.8,2.55,69,1,2],
+  ["11 Pro Max",11,12,1.8,2.55,69,1,2],
+  ["12",12,12,1.6,2.55,74,1,2],["12 mini",12,12,1.6,2.55,74,1,2],
+  ["12 Pro",12,12,1.6,2.55,75,1,2],["12 Pro Max",12,12,1.6,2.4,76,1,2.5],
+  ["13",13,12,1.6,1.87,80,1,2],["13 mini",13,12,1.6,1.87,80,1,2],
+  ["13 Pro",13,12,1.5,1.65,82,1,3],["13 Pro Max",13,12,1.5,1.65,82,1,3],
+  ["14",14,12,1.5,1.65,83,1,2],["14 Plus",14,12,1.5,1.65,83,1,2],
+  ["14 Pro",14,48,1.78,1.28,86,1,3],["14 Pro Max",14,48,1.78,1.28,86,1,3],
+  ["15",15,48,1.6,1.56,87,1,2],["15 Plus",15,48,1.6,1.56,87,1,2],
+  ["15 Pro",15,48,1.78,1.28,90,1,3],["15 Pro Max",15,48,1.78,1.28,91,1,5],
+  ["16",16,48,1.6,1.56,91,1,2],["16 Plus",16,48,1.6,1.56,91,1,2],
+  ["16 Pro",16,48,1.78,1.28,94,1,5],["16 Pro Max",16,48,1.78,1.28,95,1,5],
+  ["17",17,48,1.6,1.56,95,1,2],["Air",17,48,1.6,1.56,97,1,2],
+  ["17 Pro",17,48,1.78,1.28,99,1,4],["17 Pro Max",17,48,1.78,1.28,99,1,4]
+];
 
-    var input = document.getElementById("phoneInput");
-    var list = document.getElementById("phoneList");
-    var clearBtn = document.getElementById("clearBtn");
-    var errorBox = document.getElementById("errorBox");
-   
+var IPHONES = IPHONE_DATA.map(function (a) {
+  return {
+    name: "iPhone " + a[0], arLabel: "آيفون " + a[0], gen: a[1],
+    mp: a[2], f: a[3], denom: a[4], chip: a[5], ois: a[6] === 1, zoom: a[7],
+    video8k: false, chipText: "Apple Bionic"
+  };
+});
+
+/* ================= بيانات احتياطية تُستخدم فقط عند غياب نتائج الإنترنت ================= */
+var FALLBACK = [
+  {name:"Samsung Galaxy S24 Ultra",mp:200,f:1.7,denom:1.3,chip:94,ois:true,zoom:5,video8k:true,chipText:"Snapdragon 8 Gen 3"},
+  {name:"Samsung Galaxy S23 Ultra",mp:200,f:1.7,denom:1.3,chip:89,ois:true,zoom:10,video8k:true,chipText:"Snapdragon 8 Gen 2"},
+  {name:"Samsung Galaxy S23",mp:50,f:1.8,denom:1.56,chip:88,ois:true,zoom:3,video8k:true,chipText:"Snapdragon 8 Gen 2"},
+  {name:"Samsung Galaxy A54",mp:50,f:1.8,denom:1.56,chip:62,ois:true,zoom:2,video8k:false,chipText:"Exynos 1380"},
+  {name:"Google Pixel 9 Pro",mp:50,f:1.68,denom:1.31,chip:88,ois:true,zoom:5,video8k:false,chipText:"Tensor G4"},
+  {name:"Google Pixel 8 Pro",mp:50,f:1.68,denom:1.31,chip:84,ois:true,zoom:5,video8k:false,chipText:"Tensor G3"},
+  {name:"Google Pixel 7",mp:50,f:1.85,denom:1.31,chip:77,ois:true,zoom:2,video8k:false,chipText:"Tensor G2"},
+  {name:"Xiaomi 14 Ultra",mp:50,f:1.63,denom:1,chip:93,ois:true,zoom:5,video8k:true,chipText:"Snapdragon 8 Gen 3"},
+  {name:"Xiaomi 14",mp:50,f:1.6,denom:1.31,chip:91,ois:true,zoom:3.2,video8k:true,chipText:"Snapdragon 8 Gen 3"},
+  {name:"Xiaomi Redmi Note 13 Pro",mp:200,f:1.65,denom:1.4,chip:61,ois:true,zoom:2,video8k:false,chipText:"Snapdragon 7s Gen 2"},
+  {name:"Xiaomi Redmi Note 12",mp:48,f:1.79,denom:2,chip:50,ois:false,zoom:2,video8k:false,chipText:"Snapdragon 4 Gen 1"},
+  {name:"OnePlus 12",mp:50,f:1.6,denom:1.43,chip:93,ois:true,zoom:3,video8k:true,chipText:"Snapdragon 8 Gen 3"},
+  {name:"OnePlus 11",mp:50,f:1.8,denom:1.56,chip:86,ois:true,zoom:2,video8k:true,chipText:"Snapdragon 8 Gen 2"},
+  {name:"OPPO Reno 11 Pro",mp:50,f:1.8,denom:1.56,chip:75,ois:true,zoom:2,video8k:false,chipText:"Dimensity 8200"},
+  {name:"HONOR Magic6 Pro",mp:50,f:1.4,denom:1.3,chip:93,ois:true,zoom:2.5,video8k:false,chipText:"Snapdragon 8 Gen 3"},
+  {name:"Nothing Phone (2)",mp:50,f:1.88,denom:1.56,chip:80,ois:true,zoom:2,video8k:false,chipText:"Snapdragon 8+ Gen 1"}
+].map(function (p) { p.chipText = p.chipText || "معالج ثماني النواة"; return p; });
+
+/* ================= أدوات عامة ================= */
+var input = document.getElementById("phoneInput");
+var sugBox = document.getElementById("suggestions");
+var clearBtn = document.getElementById("clearBtn");
+var searchBtn = document.getElementById("searchBtn");
+var errorBox = document.getElementById("errorBox");
+var suggestions = [];
+var activeSuggestion = -1;
+var debounceTimer = null;
+var currentAndroid = null;
+var currentRanked = [];
+var selectedIPhone = null;
+var isLiveSource = false;
+var currentQuery = "";
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBo
